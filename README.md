@@ -1,14 +1,62 @@
 # Tileman AI Lab
 
-A local Tileman.io clone plus a compute-efficient reinforcement-learning environment. The browser game is for human inspection; PPO trains against a headless Python simulation with a much larger world and a player-centred camera.
+A local Tileman.io-style multiplayer simulator, live AI spectator, and
+compute-efficient reinforcement-learning environment. The simulation core is
+written in Rust, the training interface uses Python/Gymnasium, and the
+spectator runs in the browser.
 
-## Run it
+## Quick start
+
+### Requirements
+
+- Linux or macOS
+- Python 3.11 or newer
+- Node.js 18 or newer
+- Rust toolchain (only required for the fast native simulator)
+- Optional: an NVIDIA GPU with a working CUDA build of PyTorch
+
+Clone the code and create an isolated Python environment:
+
+```bash
+git clone https://github.com/cochon123/tileman-io-ai.git
+cd tileman-io-ai
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements-rl.txt
+python -m pip install maturin huggingface_hub
+```
+
+Build the optimized Rust simulator:
+
+```bash
+maturin develop --release
+```
+
+Download all trained models from
+[Hugging Face](https://huggingface.co/Cochon123/tileman-io-ai):
+
+```bash
+hf download Cochon123/tileman-io-ai --local-dir runs
+```
+
+Start the world builder:
 
 ```bash
 npm run dev
 ```
 
-Open <http://127.0.0.1:4173>. The world builder lets you choose:
+Open <http://127.0.0.1:4173>. Choose a world size, simulation speed, AI
+policies, and the number of instances of each policy, then press **Start**.
+
+The selector includes the three main policies:
+
+- `first`: the original conservative capture policy
+- `champion`: the tournament-selected multiplayer champion
+- `killer`: the fresh-from-scratch combat policy
+
+The world builder lets you choose:
 
 - A preset or custom world size and simulation speed
 - One to three trained AI policies
@@ -17,6 +65,24 @@ Open <http://127.0.0.1:4173>. The world builder lets you choose:
 Starting a simulation loads the selected policies on CUDA and opens the live
 world. Use the **Exit** button in the spectator header to stop that simulation
 and return to the world builder.
+
+If CUDA is unavailable, change the device to `cpu` in direct Python commands.
+You can verify GPU support with:
+
+```bash
+python -c "import torch; print(torch.cuda.is_available())"
+```
+
+### Installation troubleshooting
+
+- If `maturin develop` cannot find Rust, install it from
+  <https://rustup.rs>, restart the shell, and rerun the command.
+- If the Rust extension is not built, the environments still run using the
+  slower reference Python implementation.
+- If `hf` is not found, reactivate `.venv` or run
+  `python -m pip install huggingface_hub`.
+- The first CUDA launch may take a few seconds while PyTorch initializes and
+  loads the policies.
 
 ## Trained multi-agent spectator
 
