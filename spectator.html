@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080b10" />
+    <title>Tileman AI · Live World</title>
+    <link rel="stylesheet" href="spectator.css" />
+  </head>
+  <body>
+    <main class="spectator-shell">
+      <aside class="leaderboard-panel">
+        <header class="brand">
+          <div class="brand-mark">T</div>
+          <div><p>LIVE POLICY LAB</p><h1>Tileman <span>World</span></h1></div>
+          <a class="exit-world" id="exit-world" href="http://127.0.0.1:4173" aria-label="Exit simulation and return to world builder" title="Exit simulation">
+            <i>×</i><span>EXIT</span>
+          </a>
+        </header>
+
+        <section class="world-summary">
+          <div><span>ACTIVE</span><strong id="active-count">—</strong></div>
+          <div><span>WORLD</span><strong id="world-size">—</strong></div>
+          <div><span>TICK</span><strong id="tick-count">—</strong></div>
+        </section>
+
+        <div class="leaderboard-title">
+          <span>LEADERBOARD</span><small>CLICK TO FOLLOW</small>
+        </div>
+        <button class="join-game" id="join-game">JOIN THE GAME</button>
+        <div class="leaderboard" id="leaderboard" aria-label="AI leaderboard"></div>
+
+        <footer>
+          <i></i><span id="connection-status">CONNECTING TO POLICY</span>
+        </footer>
+      </aside>
+
+      <section class="viewport" id="viewport">
+        <canvas id="world" aria-label="Large shared Tileman AI world"></canvas>
+        <div class="top-hud">
+          <div class="camera-state">
+            <span id="camera-label">FREE CAMERA</span>
+            <strong id="agent-detail">Waiting for simulation…</strong>
+          </div>
+          <div class="camera-controls">
+            <button id="zoom-out" title="Zoom out">−</button>
+            <span id="zoom-value">100%</span>
+            <button id="zoom-in" title="Zoom in">+</button>
+            <button class="fit" id="fit-world">FIT WORLD</button>
+          </div>
+        </div>
+
+        <div class="instructions">
+          <span><kbd>WASD</kbd> / <kbd>ARROWS</kbd> PAN</span>
+          <span><kbd>SCROLL</kbd> ZOOM</span>
+          <span><kbd>DRAG</kbd> EXPLORE</span>
+          <span id="play-instructions" class="hidden"><kbd>ARROWS / WASD</kbd> STEER · <kbd>P</kbd> PAUSE</span>
+          <span class="live"><i></i>LIVE</span>
+        </div>
+
+        <div class="detached-toast" id="detached-toast">FOLLOW RELEASED · FREE CAMERA</div>
+        <div class="loss-menu hidden" id="loss-menu" role="dialog" aria-modal="true" aria-labelledby="loss-title">
+          <strong id="loss-title">YOU LOST</strong>
+          <span>Your trail was cut. Ready for another run?</span>
+          <div><button id="try-again">TRY AGAIN</button><button class="secondary" id="dismiss-loss">DISMISS</button></div>
+        </div>
+        <div class="loading" id="loading">
+          <div class="loader"></div>
+          <strong>Loading trained policy world</strong>
+          <span>Starting AI clones and synchronizing territory…</span>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="src/spectator.js"></script>
+  </body>
+</html>

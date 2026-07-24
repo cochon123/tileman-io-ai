@@ -1,0 +1,18 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "tileman-io-ai"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "gymnasium>=1.1,<2",
+  "numpy>=2,<3",
+]
+
+[tool.maturin]
+module-name = "tileman_rl._rust_core"
+python-source = "."
+features = ["pyo3/extension-module"]
+

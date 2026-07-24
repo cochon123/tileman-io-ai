@@ -1,0 +1,18 @@
+[package]
+name = "tileman-rust-core"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "_rust_core"
+crate-type = ["cdylib"]
+path = "rust/lib.rs"
+
+[dependencies]
+pyo3 = { version = "0.27", features = ["extension-module"] }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+strip = "symbols"

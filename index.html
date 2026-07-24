@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080b10" />
+    <title>Tileman AI · World Builder</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="setup-shell">
+      <header class="setup-header">
+        <a class="brand-lockup" href="/">
+          <span class="brand-mark">T</span>
+          <span><small>LIVE POLICY LAB</small><strong>Tileman <em>World Builder</em></strong></span>
+        </a>
+        <div class="system-status"><i></i><span id="system-status">LOCAL LAB READY</span></div>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">BUILD A SHARED WORLD</p>
+        <h1>Choose the minds.<br><span>Watch the map evolve.</span></h1>
+        <p>Configure an arena, select your trained policies, and decide exactly how many instances of each should compete.</p>
+      </section>
+
+      <form class="config-card" id="world-form">
+        <section class="config-section">
+          <div class="section-heading">
+            <span class="section-number">01</span>
+            <div><h2>World dimensions</h2><p>Choose a preset or enter a custom arena size.</p></div>
+          </div>
+          <div class="world-presets" role="group" aria-label="World size presets">
+            <button type="button" class="world-preset" data-cols="96" data-rows="72">
+              <i class="size-icon compact"></i><span><strong>Compact</strong><small>96 × 72</small></span>
+            </button>
+            <button type="button" class="world-preset active" data-cols="160" data-rows="112">
+              <i class="size-icon standard"></i><span><strong>Standard</strong><small>160 × 112</small></span>
+            </button>
+            <button type="button" class="world-preset" data-cols="256" data-rows="180">
+              <i class="size-icon grand"></i><span><strong>Grand</strong><small>256 × 180</small></span>
+            </button>
+          </div>
+          <div class="custom-size">
+            <label>Width <span><input id="world-cols" type="number" min="64" max="512" value="160"> tiles</span></label>
+            <span class="dimension-cross">×</span>
+            <label>Height <span><input id="world-rows" type="number" min="64" max="360" value="112"> tiles</span></label>
+            <label class="tick-field">Speed <span><input id="tick-rate" type="number" min="2" max="30" value="10" step="0.5"> ticks/s</span></label>
+          </div>
+        </section>
+
+        <section class="config-section roster-section">
+          <div class="section-heading">
+            <span class="section-number">02</span>
+            <div><h2>AI roster</h2><p>Mix up to three policies. Instances are interleaved for a fair starting order.</p></div>
+          </div>
+          <div class="roster" id="roster" aria-live="polite"></div>
+          <button type="button" class="add-ai" id="add-ai"><span>+</span> Add another AI</button>
+        </section>
+
+        <footer class="launch-footer">
+          <div class="population-summary">
+            <div><span>WORLD POPULATION</span><strong><b id="population-count">0</b> / 48 agents</strong></div>
+            <div class="population-track"><i id="population-fill"></i></div>
+          </div>
+          <button class="launch-button" id="launch-button" type="submit">
+            <span>Start simulation</span><i>→</i>
+          </button>
+        </footer>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+      </form>
+    </main>
+
+    <template id="roster-row-template">
+      <article class="roster-row">
+        <span class="ai-swatch"></span>
+        <label class="ai-choice">
+          <span>POLICY</span>
+          <select class="ai-select" aria-label="AI policy"></select>
+          <small class="ai-description"></small>
+        </label>
+        <label class="instance-choice">
+          <span>INSTANCES</span>
+          <span class="stepper">
+            <button type="button" class="count-down" aria-label="Remove one instance">−</button>
+            <input class="ai-count" type="number" min="1" max="48" value="8" aria-label="Instance count">
+            <button type="button" class="count-up" aria-label="Add one instance">+</button>
+          </span>
+        </label>
+        <button type="button" class="remove-ai" aria-label="Remove AI">×</button>
+      </article>
+    </template>
+
+    <div class="launch-overlay" id="launch-overlay" hidden>
+      <div class="launch-loader"></div>
+      <strong>Creating your world</strong>
+      <span id="launch-status">Loading trained policies onto the GPU…</span>
+    </div>
+    <script type="module" src="src/setup.js"></script>
+  </body>
+</html>
