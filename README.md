@@ -34,7 +34,7 @@ Build the optimized Rust simulator:
 maturin develop --release
 ```
 
-Download all trained models from
+Download the three published best models from
 [Hugging Face](https://huggingface.co/Cochon123/tileman-io-ai):
 
 ```bash
@@ -114,11 +114,11 @@ python3 -m tileman_rl.spectator_server \
   --device cuda
 ```
 
-To watch the multiplayer-fine-tuned policy, select its checkpoint explicitly:
+To watch the Killer policy, select its checkpoint explicitly:
 
 ```bash
 npm run spectate -- \
-  --model runs/ppo-multiplayer-final/best/best_model.zip \
+  --model runs/ppo-killer-v1-cuda/best/best_model.zip \
   --device cuda
 ```
 
@@ -148,7 +148,9 @@ To compare all three generations with 11 agents each:
 npm run spectate:all
 ```
 
-This runs the original model (`OLD`), the seven-channel multiplayer PPO (`MULTI`), and the tournament-selected champion (`CHAMP`) on one shared map. Policy assignments are interleaved by agent ID to reduce movement-order bias.
+This runs the original model (`OLD`), the fresh-from-scratch combat policy
+(`KILLER`), and the tournament-selected champion (`CHAMP`) on one shared map.
+Policy assignments are interleaved by agent ID to reduce movement-order bias.
 
 ### Current champion
 

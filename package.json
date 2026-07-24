@@ -7,7 +7,7 @@
     "dev": "node server.js",
     "spectate": "python3 -m tileman_rl.spectator_server",
     "spectate:champion": "python3 -m tileman_rl.spectator_server --model runs/ppo-conservative/best/best_model.zip --model-b runs/ppo-champion/best_model.zip --agents 32 --device cuda",
-    "spectate:all": "python3 -m tileman_rl.spectator_server --model runs/ppo-conservative/best/best_model.zip --model-b runs/ppo-multiplayer-final/best/best_model.zip --model-c runs/ppo-champion/best_model.zip --agents 33 --device cuda",
+    "spectate:all": "python3 -m tileman_rl.spectator_server --model runs/ppo-conservative/best/best_model.zip --model-b runs/ppo-killer-v1-cuda/best/best_model.zip --model-c runs/ppo-champion/best_model.zip --agents 33 --device cuda",
     "test": "node --test"
   }
 }
