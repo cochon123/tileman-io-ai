@@ -5,6 +5,18 @@ compute-efficient reinforcement-learning environment. The simulation core is
 written in Rust, the training interface uses Python/Gymnasium, and the
 spectator runs in the browser.
 
+## Showcase
+
+<p align="center">
+  <img src="assets/lobby.png" alt="Tileman World Builder lobby" width="720"><br>
+  <em>The world builder lobby — pick a map size, mix up to three trained policies, and set how many instances of each compete.</em>
+</p>
+
+<p align="center">
+  <img src="assets/gameplay.gif" alt="Trained PPO agents competing on a shared world" width="560"><br>
+  <em>Fifteen trained agents — the conservative capture policy (<code>OLD</code>), the combat killer (<code>KILLER</code>), and the tournament champion (<code>CHAMP</code>) — share one 128×90 world. Full clip: <a href="assets/gameplay.mp4">MP4</a> (20&nbsp;s, 768×540).</em>
+</p>
+
 ## Quick start
 
 ### Requirements
