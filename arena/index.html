@@ -1,0 +1,95 @@
+﻿<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tileman • Model Royale</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="brand"><i></i>TILEMAN <span>/</span> AI LAB</div>
+    <a href="#standings">Tournament results ↓</a>
+  </header>
+  <main>
+    <section class="title">
+      <div>
+        <small>01 &nbsp; / &nbsp; LIVE ARENA</small>
+        <h1>Model Royale</h1>
+      </div>
+      <div class="controls">
+        <select id="speed" aria-label="Battle speed">
+          <option value="6">½×</option>
+          <option value="12" selected>1×</option>
+          <option value="24">2×</option>
+          <option value="60">5×</option>
+          <option value="180">15×</option></select
+        ><button id="start">▶ &nbsp; Launch battle</button
+        ><button id="fresh" title="New battle" aria-label="New battle">
+          ↻
+        </button>
+      </div>
+    </section>
+    <div class="layout">
+      <div class="field">
+        <canvas
+          width="1440"
+          height="960"
+          aria-label="Territory and exposed trails"
+        ></canvas>
+        <div class="strip">
+          <b id="state"></b><span id="clock"></span><span id="seed"></span>
+        </div>
+      </div>
+      <aside>
+        <div class="strip">CONTENDERS <span id="count"></span></div>
+        <div id="entries"></div>
+        <div id="note" aria-live="polite"></div>
+      </aside>
+    </div>
+    <section class="title" id="standings">
+      <div>
+        <small>02 &nbsp; / &nbsp; BENCHMARK</small>
+        <h2>Tournament results</h2>
+      </div>
+      <span id="sample"></span>
+    </section>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Wins</th>
+            <th>Win rate</th>
+            <th>Elo</th>
+            <th>Avg. place</th>
+            <th>Ticks alive</th>
+            <th>Peak map</th>
+            <th>Kills</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p>
+      Each map rotates every bot through every seat. Ticks alive, peak territory
+      and kills are averages per match. Elo starts at 1500 and rewards finishing
+      ahead of each rival. Live games leave the standings unchanged.
+    </p>
+    <div class="controls">
+      <label
+        >Watch a scored match &nbsp;
+        <select id="match"></select></label
+      ><button id="watch">▶ Replay</button
+      ><a href="results.json" download>Raw results ↓</a>
+    </div>
+    <details>
+      <summary>Rules & scoring</summary>
+      <p>
+        Leave your land to draw a trail. Return to claim the enclosed tiles. Cut
+        a rival’s trail to eliminate them. Walls, your own trail and head-on
+        collisions are lethal. The last survivor wins. At 900 ticks, surviving
+        bots rank by current territory. Eliminated bots rank by survival time.
+        Peak land and kills break remaining ties, then wins split equally.
+      </p>
+    </details>
+  </main>
+  <script type="module" src="app.js"></script>
+</html>
