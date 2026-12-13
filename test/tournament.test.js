@@ -50,3 +50,32 @@ test("published matches replay with the submitted bots", () => {
     );
   }
 });
+
+for (const count of [5, 6]) {
+  test(`archived ${count}-player results match the original roster`, () => {
+    const archive = JSON.parse(
+      readFileSync(
+        new URL(`../arena/results-${count}.json`, import.meta.url),
+        "utf8",
+      ),
+    );
+    const entrants = roster.slice(0, count);
+    assert.deepEqual(
+      summarize(
+        entrants.map((r) => r.name),
+        archive.games,
+      ),
+      archive.stats,
+    );
+    const { seed, offset, result } = archive.games.at(-1);
+    const lineup = seats(offset, seed, entrants);
+    const replay = play(
+      lineup.map((r) => r.bot),
+      seed,
+    );
+    assert.deepEqual(
+      replay.map((p) => entrants.indexOf(lineup[p.id - 1])),
+      result.map((p) => p.index),
+    );
+  });
+}
