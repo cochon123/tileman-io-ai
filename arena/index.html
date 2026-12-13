@@ -15,6 +15,7 @@
         <h1>Model Royale</h1>
       </div>
       <div class="controls">
+        <select id="field" aria-label="Tournament roster"></select>
         <select id="speed" aria-label="Battle speed">
           <option value="6">½×</option>
           <option value="12" selected>1×</option>
@@ -78,7 +79,7 @@
         >Watch a scored match &nbsp;
         <select id="match"></select></label
       ><button id="watch">▶ Replay</button
-      ><a href="results.json" download>Raw results ↓</a>
+      ><a id="download" href="results.json" download>Raw results ↓</a>
     </div>
     <details>
       <summary>Rules & scoring</summary>

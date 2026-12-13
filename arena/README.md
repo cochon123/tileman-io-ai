@@ -4,6 +4,11 @@ Use Node 18+ and run `npm run dev` from the project root. Open
 <http://127.0.0.1:4173/arena/index.html> for live play, standings and replays.
 The arena is a static site. You can serve this directory on its own.
 
+The roster selector switches both the live field and scored replays.
+The five-bot and six-bot runs use the first five and six entries in
+roster.js, respectively. Keep those entries in order to replay the
+archives. Each field starts its own Elo ratings at 1500.
+
 ## Reproduce a tournament
 
 Run `npm test` and then `npm run benchmark`. The default is 240 seeded
@@ -59,6 +64,7 @@ node --input-type=module -e "import bot from './arena/bots/terra.js'; import {pr
 ```
 
 Review submissions before running them. Modules execute as trusted code
-in Node and the viewer. Replace a roster entry or add one up to six, then
-regenerate results. For future blind rounds use a fresh undisclosed seed
+in Node and the viewer. Replace a roster entry or add one up to eight, then
+regenerate results. Seven or eight competitors start in four columns instead
+of three on the same 72 × 48 board. For future blind rounds use a fresh undisclosed seed
 in benchmark.js before evaluation and publish it with the results.

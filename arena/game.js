@@ -50,13 +50,21 @@ function capture(owner, trail, id) {
 
 export class Game {
   constructor(factories, seed) {
+    if (factories.length > 8) throw new RangeError("At most eight seats");
+    // Keep the original six-seat layout and random sequence for past seeds.
+    const columns = factories.length > 6 ? 4 : 3;
+    const width = W / columns;
+    const margin = Math.floor(width * 0.3);
     const rng = random(seed);
     this.tick = 0;
     this.owner = new Uint8Array(N);
     this.trail = new Uint8Array(N);
     this.players = factories.map((factory, i) => {
-      const x = 7 + (i % 3) * 24 + Math.floor(rng() * 10),
-        y = 7 + Math.floor(i / 3) * 24 + Math.floor(rng() * 10);
+      const x =
+          margin +
+          (i % columns) * width +
+          Math.floor(rng() * (width - 2 * margin)),
+        y = 7 + Math.floor(i / columns) * 24 + Math.floor(rng() * 10);
       for (let k = y - 2; k <= y + 2; k++)
         this.owner.fill(i + 1, k * W + x - 2, k * W + x + 3);
       return {

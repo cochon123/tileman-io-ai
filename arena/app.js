@@ -1,6 +1,18 @@
 ﻿import { Game, W, H, LIMIT, rank } from "./game.js";
-import { roster, seats } from "./roster.js";
+import { roster as all, seats } from "./roster.js";
 const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const archives = [6, 5].filter((n) => n < all.length);
+const requested = Number(params.get("bots"));
+const count = archives.includes(requested) ? requested : all.length;
+const roster = all.slice(0, count);
+for (const n of [all.length, ...archives]) {
+  $("field").add(new Option(n + " bots", n, false, n === count));
+}
+$("field").onchange = () => (location.search = "?bots=" + $("field").value);
+const results =
+  count === all.length ? "results.json" : "results-" + count + ".json";
+$("download").href = results;
 const ctx = document.querySelector("canvas").getContext("2d");
 const pct = (n) => ((100 * n) / (W * H)).toFixed(1) + "%";
 const label = (r) =>
@@ -20,8 +32,12 @@ function setup(
   seed = Math.floor(Math.random() * 2 ** 32),
   offset = Math.floor(Math.random() * roster.length),
 ) {
-  history.replaceState(null, "", "?seed=" + seed + "&seat=" + offset);
-  field = seats(offset, seed);
+  history.replaceState(
+    null,
+    "",
+    "?bots=" + count + "&seed=" + seed + "&seat=" + offset,
+  );
+  field = seats(offset, seed, roster);
   game = new Game(
     field.map((r) => r.bot),
     seed,
@@ -54,9 +70,9 @@ function draw() {
     const { name, color } = team(p),
       x = p.x * 20 + 10,
       y = p.y * 20 + 10;
-    const short =
-      name.split(" ").find((v) => /^[a-z]+$/i.test(v) && v !== "Claude") ||
-      name;
+    const short = name.endsWith(" Astra")
+      ? name.slice(4)
+      : name.replace(/^Claude |^GPT-[\d.]+ /, "").split(" ")[0];
     const w = ctx.measureText(short).width + 22;
     const a = Math.max(w / 2, Math.min(W * 20 - w / 2, x)),
       b = y < 65 ? y + 50 : y - 30;
@@ -151,7 +167,6 @@ $("fresh").onclick = () => {
   running = true;
   setup();
 };
-const params = new URLSearchParams(location.search);
 const seed = Number(params.get("seed")),
   offset = Number(params.get("seat"));
 if (
@@ -167,7 +182,7 @@ if (
 else setup();
 requestAnimationFrame(frame);
 
-const { stats, games } = await (await fetch("./results.json")).json();
+const { stats, games } = await (await fetch(results)).json();
 $("sample").textContent =
   games.length + " MATCHES · " + games.length / roster.length + " MAPS";
 document.querySelector("tbody").innerHTML = stats

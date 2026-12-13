@@ -148,6 +148,10 @@ aside {
   flex: 1;
   display: grid;
 }
+#entries:has(:nth-child(7)) .item {
+  padding: 6px 14px;
+  gap: 4px;
+}
 .item,
 #note {
   border-top: 1px solid var(--line);
