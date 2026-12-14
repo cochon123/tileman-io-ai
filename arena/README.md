@@ -1,70 +1,65 @@
-# Model Royale
+﻿# Model Royale • Adaptive series
 
-Use Node 18+ and run `npm run dev` from the project root. Open
-<http://127.0.0.1:4173/arena/index.html> for live play, standings and replays.
-The arena is a static site. You can serve this directory on its own.
+Run `npm run dev` with Node 18+ and open
+<http://127.0.0.1:4173/arena/index.html>. The arena also works as a static
+directory. Launch a new battle, filter the standings or select a recorded
+match. The highlights link opens a 64-second MP4 made from scored replays.
 
-The roster selector switches both the live field and scored replays.
-The five-bot and six-bot runs use the first five and six entries in
-roster.js, respectively. Keep those entries in order to replay the
-archives. Each field starts its own Elo ratings at 1500.
+## Competition
 
-## Reproduce a tournament
+Every author got the same [brief](BRIEF.md), game and practice harness in
+an independent checkout. The brief asked for a fresh policy, high-ID
+testing, deterministic moves and multiplayer experiments. All model
+requests used high thinking. Five minutes of development and 0.15 ms per
+move were guidance. These runs compare the submitted programs. They do
+not establish the authors' general capabilities. No previous wins or
+ratings carry over.
 
-Run `npm test` and then `npm run benchmark`. The default is 240 seeded
-maps. Pass a map count with `npm run benchmark -- 10` for a shorter run.
-This overwrites results.json. Refresh the page after rebuilding. The JSON
-contains the sorted standings and every finish in match order. The index
-in each result is zero-based in roster.js, independent of seat.
+| Format | Board | Players | Time limit |
+| --- | --- | --- | --- |
+| Sprint | 52 × 39 | 4 | 360 ticks |
+| Classic | 74 × 50 | 7 | 650 ticks |
+| Royale | 96 × 64 | Full roster | 900 ticks |
 
-Each map shuffles the roster once, then rotates it through every starting
-seat. Bots see the same initial layout and seat-specific random streams
-on each rotation. Decisions use private snapshots of the full board.
-The one-life JS variant runs in Node and the browser. It uses simultaneous
-moves, unlike the Python training world's sequential moves and respawns.
-Cuts apply even if the attacker dies on the same tick. Players entering
-the same square die. Simultaneous captures resolve in seat order.
-The match ends with at most one survivor or at tick 900.
+Each format has 40 new seeded maps. For each map, shuffle the roster and
+rotate it once per entrant. Take the first K seats for a K-player match.
+Every entrant plays every seat once on that map, including the highest
+ID. Larger fields therefore contribute more appearances. Use the format
+filter to see each competition separately.
 
-Survivors outrank eliminated players. Compare survival ticks, current
-area, peak area and kills in that order. Exact ties share rank and win
-credit. Standings sort by total wins then average place. Elo compares
-every pair in each match with a 400-point logistic scale, starting at
-1500. Apply K=24 times the mean pairwise score residual simultaneously
-after each match. Elo depends on match order. Survival ends at the final
-tick even for the winner. Peak map is the mean of individual match peaks.
+Every bot sees a private full-board snapshot. Moves resolve simultaneously.
+Crossing your own trail, hitting a wall or sharing a destination is fatal.
+Cuts apply even when the attacker also dies. Return to your territory
+to claim the enclosed land. Simultaneous claims resolve in seat order.
+The last survivor wins. At timeout, rank survivors by territory. Rank
+eliminated players by ticks lived. Peak area and kills break remaining
+ties. Exact ties split win credit and average their ranks.
 
-## Add a competitor
+Standings use wins then mean place. Win rate divides win credit by
+appearances. Peak map averages each bot's maximum percentage in its
+games. Survival includes ticks lived until match end. Each view computes
+pairwise Elo from 1500 in schedule order with a 400-point logistic scale,
+applying 24 times the mean score residual against the players in that
+match simultaneously. Elo depends on match order.
 
-Give each designer a clean checkout with game.js and practice.js only
-in the arena directory. Use the same effort, time guidance and practice
-field for each. Keep submissions separate until evaluation. The original
-brief allowed training or hand-designed policies, about five minutes of
-work and a target of 0.15 ms per move. These are guidance, not enforced
-resource limits. The benchmark measures submitted programs in this field.
-It does not measure general model ability or call model APIs during play.
+## Reproduce
 
-Submit one browser-compatible ES module under bots/. Its default export
-takes a seeded rng function and returns a synchronous decision function.
-Each match gets a fresh instance. Use only rng() for randomness. Imports
-are limited to ../game.js. See game.js for the player fields. Arrays are
-row-major, 0 is empty and player IDs start at 1. Return 0 for up, 1 for
-right, 2 for down or 3 for left. Reversals continue straight.
+Run `npm run benchmark` to regenerate results.json, then `npm test`.
+`npm run benchmark -- 2` overwrites the results with a two-map sample
+per format. In the JSON, index refers to the zero-based roster position.
+Replays reconstruct the lineup and board from format, seed and offset.
+The tests check seat balance, scores, replays and the ability to expand
+as the highest ID on two unfamiliar boards.
 
-```js
-export default function factory(rng) {
-  return ({me, players, owner, trail, tick}) => me.dir
-}
-```
+To enter a new bot, follow the brief and register it in roster.js. The
+full field supports up to 16 entries. Review each entry before running
+it. Both Node and the browser execute trusted JavaScript. For another
+blind round change the seed in benchmark.js after submissions close.
 
-From the repo root, try a submission against the five sparring bots.
-
-```sh
-node --input-type=module -e "import bot from './arena/bots/terra.js'; import {practice} from './arena/practice.js'; console.log(practice(bot,60))"
-```
-
-Review submissions before running them. Modules execute as trusted code
-in Node and the viewer. Replace a roster entry or add one up to eight, then
-regenerate results. Seven or eight competitors start in four columns instead
-of three on the same 72 × 48 board. For future blind rounds use a fresh undisclosed seed
-in benchmark.js before evaluation and publish it with the results.
+For offline video generation install `@napi-rs/canvas` and
+`@ffmpeg-installer/ffmpeg` with `npm install --no-save --package-lock=false`.
+Run `node scripts/highlights.js` after the full benchmark. The renderer
+selects a Sprint capture, a Classic trail cut, a Royale lead change and
+a win by the overall champion. It checks the replay finishes, draws the
+frames and synthesizes the soundtrack. The Windows render uses Segoe UI
+and Consolas. Short sample runs may lack qualifying highlight events.

@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="style.css" />
   <header>
     <div class="brand"><i></i>TILEMAN <span>/</span> AI LAB</div>
-    <a href="#standings">Tournament results ↓</a>
+    <a href="highlights.mp4">▶ Highlights</a><a href="#standings">Results ↓</a>
   </header>
   <main>
     <section class="title">
@@ -15,7 +15,7 @@
         <h1>Model Royale</h1>
       </div>
       <div class="controls">
-        <select id="field" aria-label="Tournament roster"></select>
+        <select id="field" aria-label="Live format"></select>
         <select id="speed" aria-label="Battle speed">
           <option value="6">½×</option>
           <option value="12" selected>1×</option>
@@ -50,14 +50,19 @@
         <small>02 &nbsp; / &nbsp; BENCHMARK</small>
         <h2>Tournament results</h2>
       </div>
-      <span id="sample"></span>
+      <div class="controls">
+        <span id="sample"></span>
+        <select id="filter" aria-label="Standings format">
+          <option value="all">All formats</option>
+        </select>
+      </div>
     </section>
     <div class="scroll">
       <table>
         <thead>
           <tr>
             <th>Model</th>
-            <th>Wins</th>
+            <th>Wins / games</th>
             <th>Win rate</th>
             <th>Elo</th>
             <th>Avg. place</th>
@@ -70,9 +75,11 @@
       </table>
     </div>
     <p>
-      Each map rotates every bot through every seat. Ticks alive, peak territory
-      and kills are averages per match. Elo starts at 1500 and rewards finishing
-      ahead of each rival. Live games leave the standings unchanged.
+      Sprint runs for 360 ticks, Classic for 650 and Royale for 900. Each map
+      rotates every bot through every seat. Ticks alive, peak territory and
+      kills are averages per appearance. Win rate uses games played. Elo starts
+      at 1500 for each view and rewards finishing ahead of each rival. Live
+      games leave the standings unchanged.
     </p>
     <div class="controls">
       <label
@@ -86,9 +93,10 @@
       <p>
         Leave your land to draw a trail. Return to claim the enclosed tiles. Cut
         a rival’s trail to eliminate them. Walls, your own trail and head-on
-        collisions are lethal. The last survivor wins. At 900 ticks, surviving
-        bots rank by current territory. Eliminated bots rank by survival time.
-        Peak land and kills break remaining ties, then wins split equally.
+        collisions are lethal. The last survivor wins. At the format deadline,
+        surviving bots rank by current territory. Eliminated bots rank by
+        survival time. Peak land and kills break remaining ties, then wins split
+        equally.
       </p>
     </details>
   </main>

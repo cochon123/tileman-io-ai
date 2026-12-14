@@ -1,310 +1,335 @@
-// Tileman bot: short defensive loops that bank land, only in open water.
-// Deterministic, allocation free, no imports.
-const W = 72,
-  H = 48,
-  N = W * H;
+// DeepSeek Tileman policy: farm compact capture loops, stay only while the
+// enemy distance field keeps the whole fresh trail out of reach, otherwise run
+// home on the shortest path. No imports, no shared state.
 const DX = [0, 1, 0, -1],
-  DY = [-1, 0, 1, 0];
+  DY = [-1, 0, 1, 0],
+  BACK = [2, 3, 0, 1];
+const OPT = {
+  margin: 1, // extra ticks of slack demanded on top of the loop length
+  risk: 0, // total exposure ticks (enemy arrival shortfall) allowed in a loop
+  riskWeight: 0.02, // score penalty per exposure tick
+  riskCap: 0, // per-cell cap on exposure ticks (0 = uncapped)
+  out: 26, // max length of the outward leg
+  side: 30, // max length of the sideways leg
+  home: 34, // max length of the return leg
+  minGain: 5, // smallest estimated capture worth starting
+  ratio: 3, // pseudo-cost added when ranking gain per tick
+  probe: 1, // sample every probe-th leg length
+};
 
-export default function (rng) {
-  const comp = new Int16Array(N); // free-space component id, -1 = solid
-  const csize = new Int32Array(N); // size per component id
-  const dist = new Int16Array(N); // steps back to my land, -1 = unreachable
-  const bfsq = new Uint16Array(N);
-  const cand = new Int32Array(4);
+export default function factory(rng, cfg) {
+  const W = (cfg && cfg.W) | 0 || 72,
+    H = (cfg && cfg.H) | 0 || 48,
+    LIMIT = (cfg && cfg.LIMIT) | 0 || 900,
+    N = W * H;
+  const edist = new Int16Array(N),
+    bfsq = new Int32Array(N),
+    bfsAt = new Int32Array(N),
+    ps = new Int32Array((W + 1) * (H + 1)),
+    ox = new Int32Array(96),
+    oy = new Int32Array(96);
+  let plan = null,
+    planAt = 0;
 
-  let phase = 0; // 0 on land, 1 out leg, 2 side leg, 3 home
-  let planDir = -1,
-    sideDir = -1;
-  let depthGoal = 0,
-    sideGoal = 0,
-    legStart = 0;
-
-  return function (o) {
-    const me = o.me,
-      owner = o.owner,
-      trail = o.trail,
-      players = o.players;
-    const mx = me.x,
-      my = me.y,
-      out = me.out,
-      id = me.id,
-      np = players.length;
-
-    // nearest enemy head, manhattan
-    function gap(x, y) {
-      let m = 40;
-      for (let k = 0; k < np; k++) {
-        const q = players[k];
-        if (!q.alive || q.id === id) continue;
-        const d = Math.abs(q.x - x) + Math.abs(q.y - y);
-        if (d < m) m = d;
-      }
-      return m;
+  const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+  const box = (p, x0, y0, x1, y1) => {
+    if (x1 < x0 || y1 < y0) return 0;
+    return (
+      p[(y1 + 1) * (W + 1) + x1 + 1] -
+      p[y0 * (W + 1) + x1 + 1] -
+      p[(y1 + 1) * (W + 1) + x0] +
+      p[y0 * (W + 1) + x0]
+    );
+  };
+  const landBox = (x0, y0, x1, y1) => box(ps, x0, y0, x1, y1);
+  // 1 = the stored route lands home, 0 = still exposed, -1 = broken.
+  function routeOk(mx, my, owner, trail, id) {
+    let x = mx,
+      y = my;
+    for (let k = planAt; k < plan.length; k++) {
+      const d = plan[k];
+      x += DX[d];
+      y += DY[d];
+      if (!inb(x, y)) return -1;
+      const c = y * W + x;
+      if (trail[c] === id) return -1;
+      if (owner[c] === id) return 1;
+      if (edist[c] <= k - planAt + 1 + OPT.margin) return -1;
     }
+    return plan.length ? 0 : -1;
+  }
 
-    // free space components, only needed while safe on home land
-    if (out === 0) {
-      for (let i = 0; i < N; i++)
-        comp[i] = owner[i] !== 0 || trail[i] !== 0 ? -1 : 0;
-      let nc = 0;
-      for (let i = 0; i < N; i++) {
-        if (comp[i] !== 0) continue;
-        nc++;
-        let head = 0,
-          tail = 0;
-        bfsq[tail++] = i;
-        comp[i] = nc;
-        while (head < tail) {
-          const c = bfsq[head++];
-          const cx = c % W,
-            cy = (c - cx) / W;
-          for (let d = 0; d < 4; d++) {
-            const nx = cx + DX[d],
-              ny = cy + DY[d];
-            if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
-            const ni = ny * W + nx;
-            if (comp[ni] !== 0) continue;
-            comp[ni] = nc;
-            bfsq[tail++] = ni;
-          }
-        }
-        csize[nc] = tail;
-      }
-    }
-
-    // distance back to home land; my own trail is impassable
-    let dmin = 1 << 20;
-    if (out > 0) {
-      dist.fill(-1);
-      let head = 0,
-        tail = 0;
-      for (let i = 0; i < N; i++)
-        if (owner[i] === id && trail[i] !== id) {
-          dist[i] = 0;
-          bfsq[tail++] = i;
-        }
-      let cutoff = 1 << 20,
-        found = false;
-      while (head < tail) {
-        const c = bfsq[head++];
-        const dc = dist[c];
-        if (dc > cutoff) break;
-        if (!found) {
-          const cx = c % W,
-            cy = (c - cx) / W;
-          if (Math.abs(cx - mx) + Math.abs(cy - my) === 1) {
-            cutoff = dc + 2;
-            found = true;
-          }
-        }
-        const cx = c % W,
-          cy = (c - cx) / W;
-        for (let d = 0; d < 4; d++) {
-          const nx = cx + DX[d],
-            ny = cy + DY[d];
-          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
-          const ni = ny * W + nx;
-          if (dist[ni] !== -1 || trail[ni] === id) continue;
-          dist[ni] = dc + 1;
-          bfsq[tail++] = ni;
-        }
-      }
-      for (let d = 0; d < 4; d++) {
-        const nx = mx + DX[d],
-          ny = my + DY[d];
-        if (nx < 0 || ny < 0 || nx >= W || ny >= H || trail[ny * W + nx] === id)
-          continue;
-        const v = dist[ny * W + nx];
-        if (v >= 0 && v < dmin) dmin = v;
+  function search(mx, my, dir, owner, trail, id, left) {
+    for (let y = 0; y <= H; y++) ps[y * (W + 1)] = 0;
+    for (let x = 0; x <= W; x++) ps[x] = 0;
+    for (let y = 0; y < H; y++) {
+      let row = 0;
+      const base = y * W,
+        prow = y * (W + 1),
+        nrow = (y + 1) * (W + 1);
+      for (let x = 0; x < W; x++) {
+        if (owner[base + x] === id) row++;
+        ps[nrow + x + 1] = ps[prow + x + 1] + row;
       }
     }
-
-    // --- leg bookkeeping
-    if (out === 0) {
-      phase = 0;
-      planDir = -1;
-      sideDir = -1;
-    } else {
-      if (phase === 0) phase = 3;
-      if (phase === 1) {
-        const lx = mx + DX[planDir],
-          ly = my + DY[planDir];
-        const bad =
-          lx < 0 ||
-          ly < 0 ||
-          lx >= W ||
-          ly >= H ||
-          trail[ly * W + lx] === id ||
-          dist[ly * W + lx] < 0 ||
-          gap(lx, ly) < 4 ||
-          Math.min(lx, ly, W - 1 - lx, H - 1 - ly) < 2;
-        if (out >= depthGoal || bad) {
-          phase = 2;
-          legStart = out;
-          const a = (planDir + 1) % 4,
-            b = (planDir + 3) % 4;
-          const ax = mx + DX[a],
-            ay = my + DY[a],
-            bx = mx + DX[b],
-            by = my + DY[b];
-          const fa =
-            ax >= 0 && ay >= 0 && ax < W && ay < H && trail[ay * W + ax] !== id;
-          const fb =
-            bx >= 0 && by >= 0 && bx < W && by < H && trail[by * W + bx] !== id;
-          const sa = fa
-            ? gap(ax, ay) * 2 + Math.min(ax, ay, W - 1 - ax, H - 1 - ay)
-            : -999;
-          const sb = fb
-            ? gap(bx, by) * 2 + Math.min(bx, by, W - 1 - bx, H - 1 - by)
-            : -999;
-          sideDir = sa >= sb ? a : b;
-          if (sa < 0 && sb < 0) phase = 3;
-        }
-      }
-      if (phase === 2) {
-        const lx = mx + DX[sideDir],
-          ly = my + DY[sideDir];
-        const bad =
-          lx < 0 ||
-          ly < 0 ||
-          lx >= W ||
-          ly >= H ||
-          trail[ly * W + lx] === id ||
-          dist[ly * W + lx] < 0 ||
-          gap(lx, ly) < 4 ||
-          Math.min(lx, ly, W - 1 - lx, H - 1 - ly) < 2;
-        if (out - legStart >= sideGoal || bad) phase = 3;
-      }
-    }
-
-    // candidates: never the reverse, the engine would force us forward into a wall
-    const rev = (me.dir + 2) % 4;
-    let ncand = 0;
+    let best = 0,
+      bestRoute = null;
     for (let d = 0; d < 4; d++) {
-      if (d === rev) continue;
-      const nx = mx + DX[d],
-        ny = my + DY[d];
-      if (nx < 0 || ny < 0 || nx >= W || ny >= H || trail[ny * W + nx] === id)
-        continue;
-      cand[ncand++] = d;
-    }
-    if (ncand === 0) {
-      for (let d = 0; d < 4; d++) {
-        const nx = mx + DX[d],
-          ny = my + DY[d];
-        if (nx >= 0 && ny >= 0 && nx < W && ny < H && trail[ny * W + nx] !== id)
-          return d;
-      }
-      return me.dir;
-    }
-
-    let bestDir = cand[0],
-      bestScore = -1e18;
-    for (let k = 0; k < ncand; k++) {
-      const d = cand[k];
-      const nx = mx + DX[d],
-        ny = my + DY[d];
-      const ni = ny * W + nx;
-      const own = owner[ni] === id;
-      const g = gap(nx, ny);
-      const bd = Math.min(nx, ny, W - 1 - nx, H - 1 - ny);
-      let s = 0;
-
-      if (out === 0) {
-        if (!own) {
-          let run = 0;
-          for (let t = 1; t <= 10; t++) {
-            const tx = nx + DX[d] * t,
-              ty = ny + DY[d] * t;
-            if (tx < 0 || ty < 0 || tx >= W || ty >= H) break;
-            const ti = ty * W + tx;
-            if (owner[ti] === id || trail[ti] === id) break;
-            run++;
-          }
-          s = 30 + run * 2;
-          s -= Math.max(0, 7 - g) * 12;
-          s -= Math.max(0, 4 - bd) * 8;
-          const cid = comp[ni];
-          if (cid > 0) s += Math.min(18, csize[cid] * 0.015);
-          if (run < 3) s -= 40;
-          if (g < 4) s -= 120;
-        } else {
-          // shuffle on home land toward the emptiest border
-          s = 3;
-          let open = 0;
-          for (let e = 0; e < 4; e++) {
-            const ox = nx + DX[e],
-              oy = ny + DY[e];
-            if (ox < 0 || oy < 0 || ox >= W || oy >= H) continue;
-            const oi = oy * W + ox;
-            if (owner[oi] === 0 && trail[oi] === 0) {
-              const cid = comp[oi];
-              if (cid > 0) open += csize[cid] < 600 ? csize[cid] : 600;
+      if (d === BACK[dir]) continue;
+      let x = mx,
+        y = my,
+        off = 0,
+        onLand = 0,
+        px = mx, // last cell of our own land along the outbound ray
+        py = my,
+        k = 0;
+      for (let l = 1; l <= OPT.out; l++) {
+        const nx = x + DX[d],
+          ny = y + DY[d];
+        if (!inb(nx, ny)) break;
+        const c = ny * W + nx;
+        if (trail[c] === id) break;
+        if (owner[c] === id) {
+          if (off) break;
+          px = nx;
+          py = ny;
+          onLand = l;
+        } else off = 1;
+        if (edist[c] <= 1) break;
+        x = nx;
+        y = ny;
+        ox[k] = x;
+        oy[k] = y;
+        k++;
+        if (!off || l % OPT.probe) continue;
+        for (let s = 1; s <= 3; s += 2) {
+          const sd = (d + s) % 4;
+          let x1 = x,
+            y1 = y;
+          for (let m = 1; m <= OPT.side; m++) {
+            const xx = x1 + DX[sd],
+              yy = y1 + DY[sd];
+            if (!inb(xx, yy)) break;
+            const cc = yy * W + xx;
+            if (owner[cc] === id || trail[cc] === id) break;
+            if (edist[cc] <= 1) break;
+            x1 = xx;
+            y1 = yy;
+            if (m % OPT.probe && m !== OPT.side) continue;
+            const hd = BACK[d];
+            let x2 = x1,
+              y2 = y1;
+            for (let n = 1; n <= OPT.home; n++) {
+              const xxx = x2 + DX[hd],
+                yyy = y2 + DY[hd];
+              if (!inb(xxx, yyy)) break;
+              const ccc = yyy * W + xxx;
+              if (trail[ccc] === id) break;
+              if (edist[ccc] <= 1) break;
+              x2 = xxx;
+              y2 = yyy;
+              if (owner[ccc] === id) {
+                const walk = l + m + n;
+                if (walk + OPT.ratio + 2 > left) break;
+                // Exposure: to cut a cell we lay q steps from now, a rival must
+                // cover edist in more than `walk` ticks, since both clocks run.
+                let risk = 0,
+                  rx = mx,
+                  ry = my;
+                for (let q = 1; q <= walk && risk <= OPT.risk; q++) {
+                  const dd = q <= l ? d : q <= l + m ? sd : hd;
+                  rx += DX[dd];
+                  ry += DY[dd];
+                  if (q <= onLand) continue;
+                  const f = walk + OPT.margin - edist[ry * W + rx];
+                  if (f > 0)
+                    risk += OPT.riskCap && f > OPT.riskCap ? OPT.riskCap : f;
+                }
+                if (risk > OPT.risk) break;
+                const vx = [px, ox[l - 1], x1, x2],
+                  vy = [py, oy[l - 1], y1, y2];
+                let area = 0,
+                  bx0 = px,
+                  bx1 = px,
+                  by0 = py,
+                  by1 = py;
+                for (let i = 0; i < 4; i++) {
+                  const j = (i + 1) & 3;
+                  area += vx[i] * vy[j] - vx[j] * vy[i];
+                  if (vx[i] < bx0) bx0 = vx[i];
+                  if (vx[i] > bx1) bx1 = vx[i];
+                  if (vy[i] < by0) by0 = vy[i];
+                  if (vy[i] > by1) by1 = vy[i];
+                }
+                area = Math.abs(area) / 2;
+                const close = Math.abs(x2 - px) + Math.abs(y2 - py);
+                const fresh = walk - onLand;
+                const gain =
+                  area + (fresh + close) / 2 + 1 - landBox(bx0, by0, bx1, by1);
+                const value = gain / (walk + OPT.ratio) - risk * OPT.riskWeight;
+                if (gain >= OPT.minGain && value > best) {
+                  best = value;
+                  const route = new Array(walk);
+                  let z = 0;
+                  for (let i = 0; i < l; i++) route[z++] = d;
+                  for (let i = 0; i < m; i++) route[z++] = sd;
+                  for (let i = 0; i < n; i++) route[z++] = hd;
+                  bestRoute = route;
+                }
+                break;
+              }
             }
           }
-          s += Math.min(14, open * 0.02);
-          s -= Math.max(0, 5 - g) * 5;
         }
-      } else {
-        const v = dist[ni];
-        const lead = phase === 1 ? planDir : phase === 2 ? sideDir : -1;
-        if (own) {
-          s = 90; // closing banks the pocket
-        } else if (v < 0) {
-          s = -400; // would seal myself off from home
-        } else {
-          s = -(v - dmin) * 9;
-          let touch = 0;
-          for (let e = 0; e < 4; e++) {
-            const ox = nx + DX[e],
-              oy = ny + DY[e];
-            if (ox < 0 || oy < 0 || ox >= W || oy >= H) continue;
-            if (trail[oy * W + ox] === id) touch++;
+      }
+    }
+    return bestRoute;
+  }
+
+  function bfsHome(mx, my, owner, trail, id) {
+    const start = my * W + mx;
+    bfsAt.fill(-1);
+    let head = 0,
+      tail = 0;
+    bfsq[tail++] = start;
+    bfsAt[start] = -2;
+    while (head < tail) {
+      const c = bfsq[head++],
+        x = c % W,
+        y = (c / W) | 0;
+      for (let d = 0; d < 4; d++) {
+        const xx = x + DX[d],
+          yy = y + DY[d];
+        if (!inb(xx, yy)) continue;
+        const cc = yy * W + xx;
+        if (bfsAt[cc] !== -1 || trail[cc] === id) continue;
+        bfsAt[cc] = d;
+        if (owner[cc] === id) {
+          let cur = cc;
+          for (;;) {
+            const px = (cur % W) - DX[bfsAt[cur]],
+              py = ((cur / W) | 0) - DY[bfsAt[cur]],
+              pc = py * W + px;
+            if (bfsAt[pc] === -2) return bfsAt[cur];
+            cur = pc;
           }
-          s -= touch * 4; // keep the return lane wide
         }
-        if (lead >= 0) {
-          if (d === lead) s += 16;
-          if (d === (lead + 2) % 4) s -= 40;
-        }
-        s -= Math.max(0, 7 - g) * 14; // enemy heads eat trails
-        s -= Math.max(0, 3 - bd) * 10;
-        if (g <= 1) s -= 1000;
-        if (g <= 3) phase = 3;
-      }
-
-      if (trail[ni] !== 0 && trail[ni] !== id) s += 8; // free kill
-      if (d === me.dir) s += 1.5;
-      if (d === (me.dir + 1) % 4) s += 0.3;
-
-      if (s > bestScore) {
-        bestScore = s;
-        bestDir = d;
+        bfsq[tail++] = cc;
       }
     }
+    return -1;
+  }
 
-    if (
-      out === 0 &&
-      phase === 0 &&
-      owner[my * W + mx + DX[bestDir] + DY[bestDir] * W] !== id
-    ) {
-      planDir = bestDir;
-      let run = 0;
-      for (let t = 1; t <= 12; t++) {
-        const tx = mx + DX[bestDir] * t,
-          ty = my + DY[bestDir] * t;
-        if (tx < 0 || ty < 0 || tx >= W || ty >= H) break;
-        if (owner[ty * W + tx] === id) break;
-        run++;
-      }
-      const clear = gap(mx, my);
-      depthGoal = Math.max(2, Math.min(run - 1, 7, clear - 3));
-      sideGoal = Math.max(2, Math.min(depthGoal + 1, 7));
-      phase = 1;
-      legStart = 0;
+  return ({ me, players, owner, trail, tick }) => {
+    const id = me.id,
+      mx = me.x,
+      my = me.y,
+      dir = me.dir,
+      out = me.out,
+      left = LIMIT - tick;
+    if (out === 0) {
+      plan = null;
+      planAt = 0;
     }
+    edist.fill(-1);
+    let qt = 0,
+      foes = 0;
+    for (let i = 0; i < players.length; i++) {
+      const q = players[i];
+      if (!q.alive || q.id === id) continue;
+      foes++;
+      const c = q.y * W + q.x;
+      if (edist[c] < 0) {
+        edist[c] = 0;
+        bfsq[qt++] = c;
+      }
+    }
+    if (foes) {
+      for (let qh = 0; qh < qt; qh++) {
+        const c = bfsq[qh],
+          nd = edist[c] + 1;
+        if (c >= W) {
+          const j = c - W;
+          if (edist[j] < 0) {
+            edist[j] = nd;
+            bfsq[qt++] = j;
+          }
+        }
+        if (c < N - W) {
+          const j = c + W;
+          if (edist[j] < 0) {
+            edist[j] = nd;
+            bfsq[qt++] = j;
+          }
+        }
+        if (c % W) {
+          const j = c - 1;
+          if (edist[j] < 0) {
+            edist[j] = nd;
+            bfsq[qt++] = j;
+          }
+        }
+        if (c % W < W - 1) {
+          const j = c + 1;
+          if (edist[j] < 0) {
+            edist[j] = nd;
+            bfsq[qt++] = j;
+          }
+        }
+      }
+    } else edist.fill(30000); // nobody left to race: the board is free
+    const back = BACK[dir];
+    const legal = (d) => {
+      if (d === back) return 0;
+      const x = mx + DX[d],
+        y = my + DY[d];
+      return inb(x, y) && trail[y * W + x] !== id;
+    };
 
-    return bestDir;
+    if (out > 0) {
+      if (
+        plan &&
+        planAt < plan.length &&
+        routeOk(mx, my, owner, trail, id) !== -1
+      ) {
+        const d = plan[planAt];
+        if (legal(d)) {
+          planAt++;
+          return d;
+        }
+      }
+      plan = null;
+      const home = bfsHome(mx, my, owner, trail, id);
+      if (home >= 0 && legal(home)) return home;
+    } else if (left > OPT.ratio + 2) {
+      let lead = 0;
+      for (let i = 0; i < players.length; i++)
+        if (players[i].alive && players[i].id !== id && players[i].area > lead)
+          lead = players[i].area;
+      if (!(left < 100 && me.area > lead + 4 * left)) {
+        const route = search(mx, my, dir, owner, trail, id, left);
+        if (route && legal(route[0])) {
+          plan = route;
+          planAt = 1;
+          return route[0];
+        }
+      }
+    }
+    let pick = dir,
+      high = -1e9;
+    for (let d = 0; d < 4; d++) {
+      if (!legal(d)) continue;
+      const c = (my + DY[d]) * W + mx + DX[d];
+      const v =
+        (owner[c] === id ? 1000 : 0) +
+        (trail[c] ? 300 : 0) +
+        Math.min(edist[c], 12) +
+        rng();
+      if (v > high) {
+        high = v;
+        pick = d;
+      }
+    }
+    return pick;
   };
 }
