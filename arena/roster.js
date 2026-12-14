@@ -5,6 +5,7 @@ import terra from "./bots/terra.js";
 import opus from "./bots/opus.js";
 import haiku from "./bots/haiku.js";
 import deepseek from "./bots/deepseek.js";
+import astra62 from "./bots/astra62.js";
 
 export const roster = [
   ["GPT-6.3 Astra", "#54e1bf", astra],
@@ -13,6 +14,7 @@ export const roster = [
   ["Claude Opus 5.5", "#ff7396", opus],
   ["Claude Haiku 5.5", "#69caff", haiku],
   ["DeepSeek V4.1 Flash", "#d2ef62", deepseek],
+  ["GPT-6.2 Astra", "#ff854d", astra62],
 ].map(([name, color, bot]) => ({ name, color, bot }));
 
 export function seats(offset, seed, entrants = roster) {
