@@ -7,6 +7,8 @@ spectator runs in the browser.
 
 ## Model Royale
 
+[Watch the adaptive tournament highlights](arena/highlights.mp4) · [Read the bot design brief](arena/BRIEF.md)
+
 Run `npm run dev` and open <http://127.0.0.1:4173/arena/index.html> to launch a live battle, compare tournament results or replay a scored match. This benchmark needs only Node.js. See [the competition guide](arena/README.md) to enter a bot or rerun the tournament.
 
 ## Showcase

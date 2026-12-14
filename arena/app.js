@@ -1,18 +1,21 @@
-﻿import { Game, W, H, LIMIT, rank } from "./game.js";
-import { roster as all, seats } from "./roster.js";
+﻿import { Game, rank } from "./game.js";
+import { roster, seats, formats } from "./roster.js";
+import { summarize } from "./score.js";
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const archives = [6, 5].filter((n) => n < all.length);
-const requested = Number(params.get("bots"));
-const count = archives.includes(requested) ? requested : all.length;
-const roster = all.slice(0, count);
-for (const n of [all.length, ...archives]) {
-  $("field").add(new Option(n + " bots", n, false, n === count));
-}
-$("field").onchange = () => (location.search = "?bots=" + $("field").value);
-const results =
-  count === all.length ? "results.json" : "results-" + count + ".json";
-$("download").href = results;
+let W, H, LIMIT;
+formats.forEach((m, i) =>
+  $("field").add(new Option(m.name + " · " + m.count + " bots", i)),
+);
+$("field").value = String(
+  formats[Number(params.get("format"))] && params.has("format")
+    ? Number(params.get("format"))
+    : formats.length - 1,
+);
+$("field").onchange = () => {
+  running = false;
+  setup();
+};
 const ctx = document.querySelector("canvas").getContext("2d");
 const pct = (n) => ((100 * n) / (W * H)).toFixed(1) + "%";
 const label = (r) =>
@@ -32,15 +35,20 @@ function setup(
   seed = Math.floor(Math.random() * 2 ** 32),
   offset = Math.floor(Math.random() * roster.length),
 ) {
+  const format = Number($("field").value);
+  ({ W, H, LIMIT } = formats[format]);
+  ctx.canvas.width = W * 20;
+  ctx.canvas.height = H * 20;
   history.replaceState(
     null,
     "",
-    "?bots=" + count + "&seed=" + seed + "&seat=" + offset,
+    "?format=" + format + "&seed=" + seed + "&seat=" + offset,
   );
-  field = seats(offset, seed, roster);
+  field = seats(offset, seed, format);
   game = new Game(
     field.map((r) => r.bot),
     seed,
+    formats[format],
   );
   $("seed").textContent = "SEED " + seed;
   $("note").textContent =
@@ -70,9 +78,7 @@ function draw() {
     const { name, color } = team(p),
       x = p.x * 20 + 10,
       y = p.y * 20 + 10;
-    const short = name.endsWith(" Astra")
-      ? name.slice(4)
-      : name.replace(/^Claude |^GPT-[\d.]+ /, "").split(" ")[0];
+    const short = team(p).short;
     const w = ctx.measureText(short).width + 22;
     const a = Math.max(w / 2, Math.min(W * 20 - w / 2, x)),
       b = y < 65 ? y + 50 : y - 30;
@@ -182,32 +188,49 @@ if (
 else setup();
 requestAnimationFrame(frame);
 
-const { stats, games } = await (await fetch(results)).json();
-$("sample").textContent =
-  games.length + " MATCHES · " + games.length / roster.length + " MAPS";
-document.querySelector("tbody").innerHTML = stats
-  .map((s) => {
-    const r = roster.find((r) => r.name === s.name);
-    const cells = [
-      label(r),
-      +s.wins.toFixed(2),
-      s.rate.toFixed(1) + "%",
-      Math.round(s.elo),
-      s.place.toFixed(2),
-      Math.round(s.steps),
-      s.peak.toFixed(1) + "%",
-      s.kills.toFixed(2),
-    ];
-    return "<tr>" + cells.map((c) => "<td>" + c + "</td>").join("") + "</tr>";
-  })
-  .join("");
-games.forEach((g, i) =>
-  $("match").add(
-    new Option("#" + (i + 1) + " · " + g.result[0].steps + " ticks", i),
-  ),
-);
+const { games } = await (await fetch("results.json")).json();
+formats.forEach((m, i) => $("filter").add(new Option(m.name, i)));
+function standings() {
+  const selected = $("filter").value;
+  const batch = games.filter(
+    (g) => selected === "all" || g.format === Number(selected),
+  );
+  const stats = summarize(
+    roster.map((r) => r.name),
+    batch,
+    formats,
+  );
+  $("sample").textContent =
+    batch.length + " MATCHES · " + batch.length / roster.length + " MAPS";
+  document.querySelector("tbody").innerHTML = stats
+    .map((s) => {
+      const r = roster.find((r) => r.name === s.name);
+      const cells = [
+        label(r),
+        +s.wins.toFixed(2) + " / " + s.played,
+        s.rate.toFixed(1) + "%",
+        Math.round(s.elo),
+        s.place.toFixed(2),
+        Math.round(s.steps),
+        s.peak.toFixed(1) + "%",
+        s.kills.toFixed(2),
+      ];
+      return "<tr>" + cells.map((c) => "<td>" + c + "</td>").join("") + "</tr>";
+    })
+    .join("");
+  $("match").replaceChildren();
+  games.forEach((g, i) => {
+    if (selected === "all" || g.format === Number(selected))
+      $("match").add(
+        new Option("#" + (i + 1) + " · " + formats[g.format].name, i),
+      );
+  });
+}
+$("filter").onchange = standings;
+standings();
 $("watch").onclick = () => {
-  const { seed, offset } = games[$("match").value];
+  const { seed, offset, format } = games[$("match").value];
+  $("field").value = String(format);
   running = true;
   setup(seed, offset);
   window.scrollTo(0, 0);

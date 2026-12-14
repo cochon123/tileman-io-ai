@@ -1,18 +1,25 @@
 ﻿import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Game, play, rank, W, H } from "../arena/game.js";
+import { Game, play, rank, standard } from "../arena/game.js";
 import { spar } from "../arena/practice.js";
 import { summarize } from "../arena/score.js";
 
+const { W, H } = standard;
 const straight =
   () =>
   ({ me }) =>
     me.dir;
 
 test("expanded rosters start with distinct, complete territories", () => {
-  for (const count of [6, 7, 8]) {
+  for (let count = 3; count <= 16; count++) {
     for (let seed = 0; seed < 20; seed++) {
-      const game = new Game(Array(count).fill(straight), seed);
+      const W = seed % 2 ? 48 : 108,
+        H = seed % 4 < 2 ? 36 : 80;
+      const game = new Game(Array(count).fill(straight), seed, {
+        W,
+        H,
+        LIMIT: 300,
+      });
       for (const { id, x, y } of game.players) {
         assert.ok(x >= 2 && x < W - 2 && y >= 2 && y < H - 2);
         assert.equal(game.owner[y * W + x], id);
@@ -20,7 +27,7 @@ test("expanded rosters start with distinct, complete territories", () => {
       }
     }
   }
-  assert.throws(() => new Game(Array(9).fill(straight), 1), RangeError);
+  assert.throws(() => new Game(Array(17).fill(straight), 1), RangeError);
 });
 
 test("shared world with private observations and simultaneous head collisions", () => {

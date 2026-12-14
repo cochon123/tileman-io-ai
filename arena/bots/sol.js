@@ -1,542 +1,480 @@
-﻿import { W, H, LIMIT } from "../game.js";
-
-const cells = W * H;
-const stride = W + 1;
-const dx = [0, 1, 0, -1];
-const dy = [-1, 0, 1, 0];
-const xs = new Uint8Array(cells);
-const ys = new Uint8Array(cells);
-const next = new Int16Array(cells * 4).fill(-1);
-for (let i = 0; i < cells; i++) {
-  const x = (xs[i] = i % W);
-  const y = (ys[i] = Math.floor(i / W));
-  for (let d = 0; d < 4; d++) {
-    const a = x + dx[d],
-      b = y + dy[d];
-    if (a >= 0 && a < W && b >= 0 && b < H) next[i * 4 + d] = b * W + a;
+export default function factory(rng, { W, H, LIMIT, count }) {
+  const N = W * H;
+  const dx = [0, 1, 0, -1],
+    dy = [-1, 0, 1, 0];
+  const next = new Int16Array(N * 4);
+  const xs = new Int16Array(N),
+    ys = new Int16Array(N);
+  for (let i = 0; i < N; i++) {
+    const x = i % W,
+      y = Math.floor(i / W);
+    xs[i] = x;
+    ys[i] = y;
+    for (let d = 0; d < 4; d++) {
+      const a = x + dx[d],
+        b = y + dy[d];
+      next[4 * i + d] =
+        a >= 0 && a < W && b >= 0 && b < H ? i + dx[d] + W * dy[d] : -1;
+    }
   }
-}
 
-export default function factory(rng) {
-  const distance = new Uint8Array(cells);
-  const measured = new Uint16Array(cells);
-  const visited = new Uint16Array(cells);
-  const depth = new Uint8Array(cells);
-  const arrival = new Uint8Array(cells);
-  const parent = new Int16Array(cells);
-  const queue = new Uint16Array(cells);
-  const prefix = new Float32Array(stride * (H + 1));
-  const activeTrail = [];
-  const weights = new Float32Array(7);
-  let plan = [],
-    hunt = [],
+  const queue = new Uint16Array(N * 4),
+    depth = new Int16Array(N * 4);
+  const first = new Int8Array(N * 4),
+    seen = new Int32Array(N * 4);
+  const parent = new Uint16Array(N * 4);
+  const exits = new Int32Array(N * 4);
+  const stride = W + 1,
+    prefix = new Int32Array(stride * (H + 1));
+  const enemyX = new Int16Array(count),
+    enemyY = new Int16Array(count);
+  const enemyFirst = new Int8Array(count);
+  const collision = new Uint8Array(N);
+  const ownTrail = new Int16Array(N);
+  const homeDistance = new Int8Array(count + 1);
+  let stamp = 0,
+    enemies = 0;
+  let route = [],
     cursor = 0,
-    scan = 0,
-    age = 0;
-  let owner, trail, me, rivals, id, start, tick, leader;
+    startAt = 0;
+  let expected = -1;
+  const lengths = [2, 3, 5, 7, 10, 14, 19, 25];
 
-  function danger(i) {
-    if (measured[i] === age) return distance[i];
-    let closest = 120;
-    for (const q of rivals) {
-      const x = xs[i] - q.x,
-        y = ys[i] - q.y;
-      let t = Math.abs(x) + Math.abs(y);
-      if ((x === 0 || y === 0) && x * dx[q.dir] + y * dy[q.dir] < 0) t += 2;
-      if (t < closest) closest = t;
-    }
-    measured[i] = age;
-    distance[i] = closest;
-    return closest;
-  }
-
-  function collision(i) {
-    for (const q of rivals) {
-      const x = xs[i] - q.x,
-        y = ys[i] - q.y;
-      if (Math.abs(x) + Math.abs(y) !== 1) continue;
-      if (x * dx[q.dir] + y * dy[q.dir] !== -1 && trail[i] !== q.id)
-        return true;
-    }
-    return false;
-  }
-
-  function route(i) {
-    const result = [];
-    while (i !== start) {
-      result.push(arrival[i]);
-      i = parent[i];
-    }
-    return result.reverse();
-  }
-
-  function buildPrefix() {
-    weights[0] = 1;
-    weights[id] = 0;
-    for (const q of rivals) {
-      const share = q.area / Math.max(1, leader);
-      weights[q.id] = 1.1 + share ** 3 * (tick > 650 ? 0.95 : 0.43);
-    }
-    for (let y = 0; y < H; y++) {
-      let sum = 0;
-      const row = (y + 1) * stride + 1;
-      for (let x = 0; x < W; x++) {
-        const p = owner[y * W + x];
-        sum += weights[p];
-        prefix[row + x] = sum + prefix[row + x - stride];
-      }
-    }
-  }
-
-  function rectangle(a, b) {
-    const x0 = Math.min(xs[a], xs[b]),
-      x1 = Math.max(xs[a], xs[b]) + 1;
-    const y0 = Math.min(ys[a], ys[b]) * stride;
-    const y1 = (Math.max(ys[a], ys[b]) + 1) * stride;
+  function rect(x1, y1, x2, y2) {
+    const a = Math.min(x1, x2),
+      b = Math.max(x1, x2) + 1;
+    const c = Math.min(y1, y2),
+      d = Math.max(y1, y2) + 1;
     return (
-      prefix[y1 + x1] - prefix[y1 + x0] - prefix[y0 + x1] + prefix[y0 + x0]
+      prefix[d * stride + b] -
+      prefix[c * stride + b] -
+      prefix[d * stride + a] +
+      prefix[c * stride + a]
     );
   }
 
-  function expand() {
-    buildPrefix();
-    visited[start] = ++scan;
-    depth[start] = 0;
-    arrival[start] = me.dir;
-    queue[0] = start;
-    let end = 1,
-      best = null,
-      bestScore = 0,
-      explored = 0;
-    let escapeScore = -Infinity;
-    const urgent = tick > 710 && me.area < leader;
-    const pointLimit = 22;
-    const limit = Math.min(urgent ? 44 : 40, LIMIT - tick);
-    const slack = urgent ? 1 : 0;
-
-    function offer(
-      origin,
-      d,
-      len,
-      side,
-      width,
-      back,
-      close,
-      corner,
-      deadline,
-      hook = 0,
-    ) {
-      const total = depth[origin] + len + width + close + hook;
-      if (total > limit || total > deadline + slack) return;
-      const boundary = len + width + close - 1;
-      const full = rectangle(origin, corner);
-      const shape = close ? Math.min(1, close / len) : 0;
-      const area = Math.max(boundary, full * (0.7 + 0.3 * shape));
-      const margin = deadline - total;
-      const center = Math.min(
-        xs[corner],
-        W - 1 - xs[corner],
-        ys[corner],
-        H - 1 - ys[corner],
-      );
-      const pressure =
-        margin === -1
-          ? 0.49
-          : margin === 0
-            ? 0.67
-            : margin === 1
-              ? 0.82
-              : margin === 2
-                ? 0.92
-                : 1;
-      const gain = (area + 0.36 * boundary) / (5 + total) ** 0.82;
-      const score = gain * pressure + center * 0.014 + rng() * 0.012;
-      if (score > bestScore) {
-        bestScore = score;
-        best = { origin, d, len, side, width, back, close, hook };
-      }
-    }
-
-    for (let head = 0; head < end; head++) {
-      const origin = queue[head],
-        walk = depth[origin];
-      const reverse = (arrival[origin] + 2) & 3;
-      for (let d = 0; d < 4; d++) {
-        if (d === reverse) continue;
-        const first = next[origin * 4 + d];
-        if (first < 0 || trail[first] === id || (!walk && collision(first)))
-          continue;
-        if (owner[first] === id) {
-          if (
-            walk >= 14 ||
-            visited[first] === scan ||
-            danger(first) <= walk + 1
-          )
-            continue;
-          visited[first] = scan;
-          parent[first] = origin;
-          arrival[first] = d;
-          depth[first] = walk + 1;
-          queue[end++] = first;
-          continue;
-        }
-        if (explored >= pointLimit) continue;
-        const firstDeadline = danger(first) - 1;
-        if (firstDeadline + slack < walk + 3) continue;
-        explored++;
-        let a = origin,
-          deadlineA = 120;
-        for (let len = 1; len <= 19; len++) {
-          a = next[a * 4 + d];
-          if (a < 0 || trail[a] === id || owner[a] === id) break;
-          deadlineA = Math.min(deadlineA, danger(a) - 1);
-          if (walk + len + 1 > Math.min(deadlineA + slack, limit)) break;
-          for (const turn of [1, 3]) {
-            const side = (d + turn) & 3,
-              back = (d + 2) & 3;
-            let b = a,
-              deadlineB = deadlineA;
-            for (let width = 1; width <= 21; width++) {
-              b = next[b * 4 + side];
-              if (b < 0 || trail[b] === id) break;
-              const elapsed = walk + len + width;
-              if (elapsed > Math.min(deadlineB + slack, limit)) break;
-              if (owner[b] === id) {
-                if (danger(b) > elapsed)
-                  offer(origin, d, len, side, width, back, 0, b, deadlineB);
-                break;
-              }
-              deadlineB = Math.min(deadlineB, danger(b) - 1);
-              if (elapsed + 1 > Math.min(deadlineB + slack, limit)) break;
-              let c = b,
-                deadlineC = deadlineB;
-              for (let close = 1; close <= len + 3; close++) {
-                c = next[c * 4 + back];
-                if (
-                  c < 0 ||
-                  trail[c] === id ||
-                  elapsed + close > Math.min(deadlineC + slack, limit)
-                )
-                  break;
-                if (owner[c] === id) {
-                  if (danger(c) > elapsed + close)
-                    offer(
-                      origin,
-                      d,
-                      len,
-                      side,
-                      width,
-                      back,
-                      close,
-                      b,
-                      deadlineC,
-                    );
-                  break;
-                }
-                deadlineC = Math.min(deadlineC, danger(c) - 1);
-                if (close < len || width < 2) continue;
-                let e = c,
-                  deadlineE = deadlineC;
-                for (let hook = 1; hook < width; hook++) {
-                  const time = elapsed + close + hook;
-                  if (time > Math.min(deadlineE + slack, limit)) break;
-                  e = next[e * 4 + ((side + 2) & 3)];
-                  if (e < 0 || trail[e] === id) break;
-                  if (owner[e] === id) {
-                    if (danger(e) > time)
-                      offer(
-                        origin,
-                        d,
-                        len,
-                        side,
-                        width,
-                        back,
-                        close,
-                        b,
-                        deadlineE,
-                        hook,
-                      );
-                    break;
-                  }
-                  deadlineE = Math.min(deadlineE, danger(e) - 1);
-                }
-              }
-            }
-          }
-        }
-      }
-      if (explored >= pointLimit) break;
-    }
-
-    if (best) {
-      const result = route(best.origin);
-      for (let i = 0; i < best.len; i++) result.push(best.d);
-      for (let i = 0; i < best.width; i++) result.push(best.side);
-      for (let i = 0; i < best.close; i++) result.push(best.back);
-      for (let i = 0; i < best.hook; i++) result.push((best.side + 2) & 3);
-      return result;
-    }
-    if (end > 1) {
-      let safest = queue[1];
-      for (let i = 1; i < end; i++) {
-        const cell = queue[i];
-        const score = danger(cell) * 0.4 + depth[cell] * 0.3 + rng() * 1.2;
-        if (score > escapeScore) {
-          escapeScore = score;
-          safest = cell;
-        }
-      }
-      return route(safest).slice(0, 3);
-    }
-    return [];
-  }
-
-  function recover() {
-    visited[start] = ++scan;
-    depth[start] = 0;
-    arrival[start] = me.dir;
-    queue[0] = start;
-    let end = 1,
-      best = -1,
-      bestScore = -Infinity;
-    for (let head = 0; head < end && head < 650; head++) {
-      const i = queue[head],
-        length = depth[i];
-      if (length > 30) break;
-      if (best >= 0 && length > depth[best] + 2) break;
-      const reverse = (arrival[i] + 2) & 3;
-      for (let d = 0; d < 4; d++) {
-        if (d === reverse) continue;
-        const n = next[i * 4 + d];
-        if (
-          n < 0 ||
-          trail[n] === id ||
-          visited[n] === scan ||
-          (!length && collision(n))
-        )
-          continue;
-        visited[n] = scan;
-        depth[n] = length + 1;
-        arrival[n] = d;
-        parent[n] = i;
-        if (owner[n] === id) {
-          const score = -3 * length + Math.min(danger(n), 15);
-          if (score > bestScore) {
-            bestScore = score;
-            best = n;
-          }
-        } else {
-          queue[end++] = n;
-        }
-      }
-    }
-    return best >= 0 ? route(best) : [];
-  }
-
-  function attack() {
-    let preyNearby = false;
-    for (const q of rivals)
-      if (q.out && dangerFrom(q, start) <= Math.min(15, q.out + 7))
-        preyNearby = true;
-    let best = -1,
-      bestScore = 0;
-    for (let d = 0; d < 4; d++) {
-      if (d === ((me.dir + 2) & 3)) continue;
-      const n = next[start * 4 + d];
-      if (n < 0 || !trail[n] || trail[n] === id || collision(n)) continue;
-      if (owner[n] === id || strikeExit(n, d, trail[n])) return [d];
-    }
-    if (!preyNearby || me.out) return [];
-    visited[start] = ++scan;
-    depth[start] = 0;
-    arrival[start] = me.dir;
-    queue[0] = start;
-    let end = 1;
-    for (let head = 0; head < end; head++) {
-      const i = queue[head],
-        length = depth[i];
-      if (length >= 5) break;
-      const reverse = (arrival[i] + 2) & 3;
-      for (let d = 0; d < 4; d++) {
-        if (d === reverse) continue;
-        const n = next[i * 4 + d];
-        if (
-          n < 0 ||
-          trail[n] === id ||
-          visited[n] === scan ||
-          (!length && collision(n))
-        )
-          continue;
-        visited[n] = scan;
-        depth[n] = length + 1;
-        arrival[n] = d;
-        parent[n] = i;
-        if (trail[n]) {
-          let victim,
-            other = 120;
-          for (const q of rivals) {
-            if (q.id === trail[n]) victim = q;
-            else other = Math.min(other, dangerFrom(q, n));
-          }
-          if (
-            victim &&
-            dangerFrom(victim, n) > length + 1 &&
-            other > length + 2 &&
-            (owner[n] === id || strikeExit(n, d, victim.id)) &&
-            safeApproach(n, victim, length + 1)
-          ) {
-            const score =
-              8 -
-              length +
-              Math.min(victim.area / 120, 3) -
-              (owner[n] === id ? 0 : 1);
-            if (score > bestScore) {
-              bestScore = score;
-              best = n;
-            }
-          }
-        }
-        if (danger(n) > length + 1 && (owner[n] === id || length < 3))
-          queue[end++] = n;
-      }
-    }
-    return best >= 0 ? route(best) : [];
-  }
-
-  function safeApproach(target, victim, length) {
-    let exposed = false;
-    for (let at = parent[target]; at !== start; at = parent[at]) {
-      if (owner[at] === id) continue;
-      exposed = true;
-      if (danger(at) <= length + 2) return false;
-    }
-    if (!exposed) return true;
-    for (
-      let y = Math.max(0, victim.y - length);
-      y <= Math.min(H - 1, victim.y + length);
-      y++
-    ) {
-      const width = length - Math.abs(y - victim.y);
-      for (
-        let x = Math.max(0, victim.x - width);
-        x <= Math.min(W - 1, victim.x + width);
-        x++
-      ) {
-        if (owner[y * W + x] === victim.id) return false;
-      }
-    }
-    return true;
-  }
-
-  function strikeExit(cell, dir, target) {
-    for (const q of rivals) {
-      if (q.id !== target && dangerFrom(q, cell) < 5) return false;
-      for (const i of activeTrail) {
-        if (dangerFrom(q, i) <= (q.id === target ? 1 : 3)) return false;
-      }
-    }
-    for (let d = 0; d < 4; d++) {
-      if (d === ((dir + 2) & 3)) continue;
-      const p = next[cell * 4 + d];
-      if (p < 0 || trail[p] === id || p === start) continue;
-      if (owner[p] === id) return true;
-      for (let e = 0; e < 4; e++) {
-        if (e === ((d + 2) & 3)) continue;
-        const n = next[p * 4 + e];
-        if (n >= 0 && trail[n] !== id && owner[n] === id && n !== start)
-          return true;
-      }
-    }
-    return false;
-  }
-
-  function dangerFrom(q, i) {
-    return Math.abs(q.x - xs[i]) + Math.abs(q.y - ys[i]);
-  }
-
-  function validPlan() {
-    let at = start,
-      rolling = me.out > 0,
-      deadline = 120;
-    for (const cell of activeTrail)
-      deadline = Math.min(deadline, danger(cell) - 1);
-    for (let j = cursor; j < plan.length; j++) {
-      at = next[at * 4 + plan[j]];
-      if (at < 0 || trail[at] === id || (j === cursor && collision(at)))
-        return false;
-      if (owner[at] === id) {
-        if (rolling)
-          return deadline + 1 >= j - cursor + 1 || (me.out && j === cursor);
-      } else {
-        rolling = true;
-        deadline = Math.min(deadline, danger(at) - 1);
-      }
-    }
-    return !rolling;
-  }
-
-  return (observation) => {
-    me = observation.me;
-    owner = observation.owner;
-    trail = observation.trail;
-    tick = observation.tick;
-    id = me.id;
-    start = me.y * W + me.x;
-    age++;
-    rivals = observation.players.filter((q) => q.alive && q.id !== id);
-    leader = 0;
-    for (const q of rivals) leader = Math.max(leader, q.area);
-
-    if (!me.out) activeTrail.length = 0;
-    else if (trail[start] === id && activeTrail.at(-1) !== start)
-      activeTrail.push(start);
-
-    if (hunt.length) {
-      const n = next[start * 4 + hunt[0]];
-      let target = start;
-      for (const d of hunt) target = next[target * 4 + d];
-      if (
-        n >= 0 &&
-        trail[n] !== id &&
-        !collision(n) &&
-        target >= 0 &&
-        trail[target] &&
-        trail[target] !== id
-      ) {
-        return hunt.shift();
-      }
-      hunt = [];
-    }
-
-    const chase = attack();
-    if (chase.length) {
-      plan = [];
-      hunt = chase;
-      return hunt.shift();
-    }
-
-    if (cursor >= plan.length || !validPlan()) {
-      cursor = 0;
-      plan = me.out ? recover() : expand();
-    }
-    if (plan.length) return plan[cursor++];
-
-    let best = me.dir,
-      high = -Infinity;
-    for (let d = 0; d < 4; d++) {
-      if (d === ((me.dir + 2) & 3)) continue;
-      const n = next[start * 4 + d];
-      if (n < 0 || trail[n] === id) continue;
-      const score =
-        (owner[n] === id ? 22 : 0) +
-        danger(n) -
-        (collision(n) ? 90 : 0) +
-        rng();
-      if (score > high) {
-        high = score;
-        best = d;
-      }
+  function distance(i) {
+    const x = xs[i],
+      y = ys[i];
+    let best = W + H;
+    for (let j = 0; j < enemies; j++) {
+      const a = Math.abs(x - enemyX[j]),
+        b = Math.abs(y - enemyY[j]);
+      let dist = a + b;
+      if (!a && b && dy[enemyFirst[j]] * (y - enemyY[j]) < 0) dist += 2;
+      if (!b && a && dx[enemyFirst[j]] * (x - enemyX[j]) < 0) dist += 2;
+      if (dist < best) best = dist;
     }
     return best;
+  }
+
+  function margin(a, b, c, e, moves, approach) {
+    const ax = xs[a],
+      ay = ys[a],
+      bx = xs[b],
+      by = ys[b];
+    const cx = xs[c],
+      cy = ys[c],
+      ex = xs[e],
+      ey = ys[e];
+    const l1 = Math.min(ax, bx),
+      r1 = Math.max(ax, bx);
+    const t1 = Math.min(ay, by),
+      b1 = Math.max(ay, by);
+    const l2 = Math.min(bx, cx),
+      r2 = Math.max(bx, cx);
+    const t2 = Math.min(by, cy),
+      b2 = Math.max(by, cy);
+    const l3 = Math.min(cx, ex),
+      r3 = Math.max(cx, ex);
+    const t3 = Math.min(cy, ey),
+      b3 = Math.max(cy, ey);
+    let best = W + H;
+    for (let j = 0; j < enemies; j++) {
+      const x = enemyX[j],
+        y = enemyY[j];
+      const d1 = Math.max(l1 - x, x - r1, 0) + Math.max(t1 - y, y - b1, 0);
+      const d2 = Math.max(l2 - x, x - r2, 0) + Math.max(t2 - y, y - b2, 0);
+      const d3 = Math.max(l3 - x, x - r3, 0) + Math.max(t3 - y, y - b3, 0);
+      const gap = Math.min(d1, d2, d3) - moves - approach;
+      if (gap < best) best = gap;
+    }
+    return best;
+  }
+
+  function escape(pos, dir, id, owner, trail, maxDepth) {
+    const initial = pos * 4 + dir;
+    let end = 1,
+      bestDir = -1,
+      bestDepth = maxDepth + 1,
+      bestClearance = -1;
+    queue[0] = initial;
+    depth[initial] = 0;
+    seen[initial] = ++stamp;
+    for (let head = 0; head < end; head++) {
+      const state = queue[head],
+        i = state >> 2,
+        d = state & 3;
+      const t = depth[state] + 1;
+      if (t > maxDepth || t > bestDepth) break;
+      for (let k = 0; k < 4; k++) {
+        if (k === (d ^ 2)) continue;
+        const j = next[4 * i + k],
+          s = j * 4 + k;
+        if (j < 0 || j === pos || trail[j] === id || seen[s] === stamp)
+          continue;
+        if (t === 1 && collision[j]) continue;
+        seen[s] = stamp;
+        first[s] = t === 1 ? k : first[state];
+        if (owner[j] === id) {
+          const clearance = distance(j);
+          if (t < bestDepth || clearance > bestClearance) {
+            bestDepth = t;
+            bestClearance = clearance;
+            bestDir = first[s];
+          }
+          continue;
+        }
+        if (t >= bestDepth) continue;
+        queue[end++] = s;
+        depth[s] = t;
+      }
+    }
+    return [bestDir, bestDepth];
+  }
+
+  function hunt(pos, dir, id, players, owner, trail, exposed) {
+    const range = exposed ? 2 : 5;
+    const px = xs[pos],
+      py = ys[pos];
+    let found = false;
+    for (
+      let y = Math.max(0, py - range);
+      y <= Math.min(H - 1, py + range) && !found;
+      y++
+    ) {
+      const width = range - Math.abs(y - py);
+      for (
+        let x = Math.max(0, px - width);
+        x <= Math.min(W - 1, px + width);
+        x++
+      ) {
+        const target = trail[y * W + x];
+        if (target && target !== id) {
+          found = true;
+          break;
+        }
+      }
+    }
+    if (!found) return -1;
+    homeDistance.fill(-1);
+    const initial = pos * 4 + dir;
+    queue[0] = initial;
+    seen[initial] = ++stamp;
+    depth[initial] = 0;
+    let end = 1,
+      best = 0,
+      chosen = -1;
+    for (let head = 0; head < end; head++) {
+      const state = queue[head],
+        i = state >> 2,
+        t = depth[state] + 1;
+      if (t > range) break;
+      for (let d = 0; d < 4; d++) {
+        if (d === ((state & 3) ^ 2)) continue;
+        const j = next[4 * i + d],
+          s = 4 * j + d;
+        if (j < 0 || j === pos || trail[j] === id || seen[s] === stamp)
+          continue;
+        if (t === 1 && (collision[j] || (owner[j] !== id && distance(j) < 3)))
+          continue;
+        seen[s] = stamp;
+        depth[s] = t;
+        first[s] = t === 1 ? d : first[state];
+        if (t < range) queue[end++] = s;
+        const victim = trail[j];
+        if (!victim || t === 1) continue;
+        const q = players[victim - 1];
+        // The Manhattan distance to home bounds how soon this trail can disappear.
+        if (homeDistance[victim] < 0) {
+          let closest = range;
+          for (
+            let y = Math.max(0, q.y - range + 1);
+            y <= Math.min(H - 1, q.y + range - 1);
+            y++
+          ) {
+            const vertical = Math.abs(y - q.y),
+              width = closest - vertical - 1;
+            for (
+              let x = Math.max(0, q.x - width);
+              x <= Math.min(W - 1, q.x + width);
+              x++
+            ) {
+              if (owner[y * W + x] === victim)
+                closest = Math.min(closest, vertical + Math.abs(x - q.x));
+            }
+          }
+          homeDistance[victim] = closest;
+        }
+        if (homeDistance[victim] < t) continue;
+        const dist = Math.abs(xs[j] - q.x) + Math.abs(ys[j] - q.y);
+        if (dist <= t && (dist & 1) === (t & 1)) continue;
+        const origin = next[4 * pos + first[s]];
+        let safe = true;
+        for (const other of players) {
+          if (!other.alive || other.id === id || other.id === victim) continue;
+          if (
+            Math.abs(xs[origin] - other.x) + Math.abs(ys[origin] - other.y) <=
+            t + 1
+          ) {
+            safe = false;
+            break;
+          }
+        }
+        if (!safe) continue;
+        const score = (5 + Math.sqrt(q.area)) / t;
+        if (score > best) {
+          best = score;
+          chosen = first[s];
+        }
+      }
+    }
+    return chosen;
+  }
+
+  function expansion(pos, dir, id, owner, trail, tick) {
+    for (let y = 0; y < H; y++) {
+      let sum = 0;
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        sum += owner[i] === id ? 0 : owner[i] === 0 ? 4 : 5;
+        prefix[(y + 1) * stride + x + 1] = sum + prefix[y * stride + x + 1];
+      }
+    }
+    let best = 0.065,
+      end = 1,
+      anchors = 0;
+    let selected = null;
+    const initial = pos * 4 + dir;
+    queue[0] = initial;
+    seen[initial] = ++stamp;
+    depth[initial] = 0;
+    const searchRadius = enemies <= 2 ? 10 : 7;
+    const reach = Math.min(20, LIMIT - tick - 3);
+    for (let head = 0; head < end; head++) {
+      const state = queue[head],
+        a = state >> 2,
+        facing = state & 3;
+      const approach = depth[state];
+      if (approach > searchRadius && selected) break;
+      for (let d = 0; d < 4; d++) {
+        if (d === (facing ^ 2)) continue;
+        const j = next[4 * a + d];
+        if (j < 0 || (approach === 0 && collision[j])) continue;
+        if (owner[j] === id) {
+          const s = j * 4 + d;
+          if (approach < reach && seen[s] !== stamp) {
+            seen[s] = stamp;
+            queue[end++] = s;
+            depth[s] = approach + 1;
+            parent[s] = state;
+          }
+          continue;
+        }
+        const exit = 4 * a + d;
+        if (
+          exits[exit] === stamp ||
+          trail[j] === id ||
+          (approach <= searchRadius && anchors >= 24)
+        )
+          continue;
+        exits[exit] = stamp;
+        anchors++;
+        const ax = xs[a],
+          ay = ys[a];
+        let b = a;
+        for (
+          let height = 1, h = 0;
+          height <= lengths[lengths.length - 1];
+          height++
+        ) {
+          b = next[4 * b + d];
+          if (b < 0 || trail[b] === id || owner[b] === id) break;
+          if (height !== 1 && height !== lengths[h]) continue;
+          if (height !== 1) h++;
+          if (height + approach + 2 > LIMIT - tick) break;
+          for (let turn = 1; turn <= 3; turn += 2) {
+            const side = (d + turn) & 3;
+            let c = b;
+            for (
+              let width = 1, w = 0;
+              width <= lengths[lengths.length - 1];
+              width++
+            ) {
+              c = next[4 * c + side];
+              if (c < 0 || trail[c] === id) break;
+              const lateralHome = owner[c] === id;
+              if (!lateralHome && width !== 1 && width !== lengths[w]) continue;
+              if (width !== 1 && width === lengths[w]) w++;
+              const baseX = ax + dx[side] * width,
+                baseY = ay + dy[side] * width;
+              let e = c,
+                back = 0;
+              while (owner[e] !== id && back < height + 3) {
+                e = next[4 * e + (d ^ 2)];
+                back++;
+                if (e < 0 || trail[e] === id) break;
+              }
+              if (e < 0 || trail[e] === id || owner[e] !== id) continue;
+              const moves = height + width + back;
+              if (moves + approach > LIMIT - tick) continue;
+              const fill = rect(ax, ay, xs[c], ys[c]) / 4;
+              const base = rect(ax, ay, baseX, baseY) / 4;
+              const bridge = Math.max(0, 1 - base / (width + 1));
+              const gain = Math.max(moves - 1, fill * (0.38 + 0.62 * bridge));
+              const approachRisk =
+                approach - 0.65 * Math.max(0, approach - searchRadius);
+              const gap = margin(j, b, c, e, moves, approachRisk);
+              const risk = gap >= 1 ? 1 : 1 / (1 + 8 * (1 - gap) ** 2);
+              const value = (gain * risk) / (moves + 1.25 * approach + 2);
+              if (value > best) {
+                best = value;
+                selected = [state, d, height, side, width, back, approach];
+              }
+              if (lateralHome) break;
+            }
+          }
+        }
+      }
+      if (anchors >= 36 || (anchors >= 24 && selected)) break;
+    }
+    if (!selected) return null;
+    const [state, d, height, side, width, back, approach] = selected;
+    const path = [];
+    for (let s = state; s !== initial; s = parent[s]) path.push(s & 3);
+    path.reverse();
+    for (let k = 0; k < height; k++) path.push(d);
+    for (let k = 0; k < width; k++) path.push(side);
+    for (let k = 0; k < back; k++) path.push(d ^ 2);
+    startAt = approach;
+    return path;
+  }
+
+  return ({ me, players, owner, trail, tick }) => {
+    const { id, dir, out } = me;
+    const pos = me.y * W + me.x;
+    if (out) ownTrail[out - 1] = pos;
+    const options = [dir, (dir + 1) & 3, (dir + 3) & 3];
+    enemies = 0;
+    for (const q of players) {
+      if (!q.alive || q.id === id) continue;
+      enemyX[enemies] = q.x;
+      enemyY[enemies] = q.y;
+      enemyFirst[enemies++] = q.dir;
+    }
+    for (const d of options) {
+      const i = next[4 * pos + d];
+      if (i < 0) continue;
+      collision[i] = 0;
+      for (const q of players) {
+        if (!q.alive || q.id === id) continue;
+        const vx = xs[i] - q.x,
+          vy = ys[i] - q.y;
+        if (Math.abs(vx) + Math.abs(vy) !== 1) continue;
+        if (vx === -dx[q.dir] && vy === -dy[q.dir]) continue;
+        collision[i] = 1;
+        break;
+      }
+    }
+
+    function move(d) {
+      expected = next[4 * pos + d];
+      return d;
+    }
+    if (expected !== pos || (!out && cursor > startAt)) route = [];
+    for (const d of options) {
+      const i = next[4 * pos + d];
+      if (i >= 0 && !collision[i] && trail[i] && trail[i] !== id) {
+        route = [];
+        return move(d);
+      }
+    }
+    if (!out || out <= 3) {
+      const attack = hunt(pos, dir, id, players, owner, trail, out);
+      if (attack >= 0) {
+        route = [];
+        return move(attack);
+      }
+    }
+
+    if (cursor < route.length) {
+      let i = pos,
+        nearest = W + H,
+        close = 0;
+      for (let k = cursor; k < route.length; k++) {
+        i = next[4 * i + route[k]];
+        if (i < 0 || trail[i] === id || (k === cursor && collision[i])) break;
+        if (k < startAt && owner[i] !== id) break;
+        if (k >= startAt) {
+          if (owner[i] === id) {
+            close = k - cursor + 1;
+            break;
+          }
+          if (out || cursor === startAt)
+            nearest = Math.min(nearest, distance(i));
+        }
+      }
+      const launching = !out && cursor === startAt;
+      if (close && (!launching || nearest >= close - 3)) {
+        if (out) {
+          for (let k = 0; k < out; k++) {
+            const j = ownTrail[k];
+            if (trail[j] === id) nearest = Math.min(nearest, distance(j));
+          }
+        }
+        if (!out || nearest >= close - 1) return move(route[cursor++]);
+        const [d, steps] = escape(
+          pos,
+          dir,
+          id,
+          owner,
+          trail,
+          Math.min(close - 1, 14),
+        );
+        if (d < 0 || steps >= close) return move(route[cursor++]);
+        route = [];
+        return move(d);
+      }
+      route = [];
+    }
+
+    if (out) {
+      const [d] = escape(pos, dir, id, owner, trail, 26);
+      if (d >= 0) return move(d);
+    } else {
+      const path = expansion(pos, dir, id, owner, trail, tick);
+      if (path) {
+        route = path;
+        cursor = 1;
+        return move(route[0]);
+      }
+    }
+
+    let best = -Infinity,
+      chosen = dir;
+    for (const d of options) {
+      const i = next[4 * pos + d];
+      if (i < 0 || trail[i] === id) continue;
+      const score =
+        (owner[i] === id ? 35 : 0) -
+        100 * collision[i] +
+        distance(i) +
+        rng() * 0.2;
+      if (score > best) {
+        best = score;
+        chosen = d;
+      }
+    }
+    return move(chosen);
   };
 }

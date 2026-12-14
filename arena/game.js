@@ -1,8 +1,5 @@
-﻿export const W = 72,
-  H = 48,
-  LIMIT = 900;
-const N = W * H,
-  dx = [0, 1, 0, -1],
+﻿export const standard = { W: 72, H: 48, LIMIT: 900 };
+const dx = [0, 1, 0, -1],
   dy = [-1, 0, 1, 0];
 export function random(seed) {
   return () => {
@@ -14,7 +11,8 @@ export function random(seed) {
 }
 
 // Flood from the rim. Only the closing player's own land blocks water.
-function capture(owner, trail, id) {
+function capture(owner, trail, id, W, H) {
+  const N = W * H;
   const seen = new Uint8Array(N),
     queue = new Uint16Array(N);
   let end = 0;
@@ -49,22 +47,37 @@ function capture(owner, trail, id) {
 }
 
 export class Game {
-  constructor(factories, seed) {
-    if (factories.length > 8) throw new RangeError("At most eight seats");
-    // Keep the original six-seat layout and random sequence for past seeds.
-    const columns = factories.length > 6 ? 4 : 3;
-    const width = W / columns;
-    const margin = Math.floor(width * 0.3);
+  constructor(factories, seed, { W, H, LIMIT } = standard) {
+    const count = factories.length;
+    if (
+      count < 2 ||
+      count > 16 ||
+      ![W, H, LIMIT].every(Number.isInteger) ||
+      W < 48 ||
+      W > 108 ||
+      H < 36 ||
+      H > 80 ||
+      LIMIT < 1
+    )
+      throw RangeError("Invalid arena");
+    this.config = Object.freeze({ W, H, LIMIT, count });
+    const N = W * H,
+      columns = Math.min(
+        count,
+        Math.round(Math.sqrt((count * W) / H)),
+        Math.floor(W / 8),
+      );
+    const rows = Math.ceil(count / columns);
     const rng = random(seed);
     this.tick = 0;
     this.owner = new Uint8Array(N);
     this.trail = new Uint8Array(N);
     this.players = factories.map((factory, i) => {
-      const x =
-          margin +
-          (i % columns) * width +
-          Math.floor(rng() * (width - 2 * margin)),
-        y = 7 + Math.floor(i / columns) * 24 + Math.floor(rng() * 10);
+      const row = Math.floor(i / columns),
+        width = W / Math.min(columns, count - row * columns),
+        height = H / rows;
+      const x = Math.floor(((i % columns) + 0.35 + 0.3 * rng()) * width),
+        y = Math.floor((row + 0.35 + 0.3 * rng()) * height);
       for (let k = y - 2; k <= y + 2; k++)
         this.owner.fill(i + 1, k * W + x - 2, k * W + x + 3);
       return {
@@ -81,17 +94,25 @@ export class Game {
       };
     });
     this.bots = factories.map((factory, i) =>
-      factory(random(seed ^ Math.imul(i + 1, 2654435761))),
+      factory(random(seed ^ Math.imul(i + 1, 2654435761)), this.config),
     );
   }
   get done() {
     return (
-      this.tick >= LIMIT || this.players.filter((p) => p.alive).length <= 1
+      this.tick >= this.config.LIMIT ||
+      this.players.filter((p) => p.alive).length <= 1
     );
   }
   step() {
     if (this.done) return;
-    const { players, owner, trail, tick } = this;
+    const {
+      players,
+      owner,
+      trail,
+      tick,
+      config: { W, H },
+    } = this;
+    const N = W * H;
     const active = players.filter((p) => p.alive);
     const moves = active.map((p) => {
       const copy = players.map((q) => ({ ...q }));
@@ -135,7 +156,7 @@ export class Game {
       if (p.alive) {
         const i = p.y * W + p.x;
         if (owner[i] === p.id) {
-          if (p.out) capture(owner, trail, p.id);
+          if (p.out) capture(owner, trail, p.id, W, H);
           p.out = 0;
         } else {
           trail[i] = p.id;
@@ -156,8 +177,8 @@ export function rank(a, b) {
     b.kills - a.kills
   );
 }
-export function play(factories, seed) {
-  const game = new Game(factories, seed);
+export function play(factories, seed, config) {
+  const game = new Game(factories, seed, config);
   while (!game.done) game.step();
   return game.players.slice().sort(rank);
 }

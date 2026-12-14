@@ -1,155 +1,159 @@
-import { W, H } from "../game.js";
+// Haiku 5.5 competition bot.
+// Stateless one-ply planner: each move scores the three legal headings
+// (reversal is never legal) by survival room, kills on foreign trails,
+// enclosure gain when closing a loop on own land, distance home once the
+// trail gets long, and head-on collision risk with nearby heads.
 
-// Haiku bot: short trails, close loops, stay near home.
-// Trails are only lethal to their owner, so crossing an opponent's trail is a kill.
-// Opponents hunt and cut trails, so long excursions die; tuning favoured very short ones.
-// Scores are computed from the observation alone; rng is accepted but unused (fully deterministic).
+export default function factory(rng, { W, H, LIMIT, count }) {
+  const N = W * H;
+  const DX = [0, 1, 0, -1];
+  const DY = [-1, 0, 1, 0];
+  const ROOM_CAP = 160;
+  const OUT_SOFT = 14;
+  const HOME_LIMIT = 60;
+  const KILL_W = 300;
+  const CAPTURE_W = 1.2;
+  const RISK_W = 25;
+  const OUT_W = 0.6;
+  const HOME_W = 4;
 
-const N = W * H;
-const DX = [0, 1, 0, -1],
-  DY = [-1, 0, 1, 0];
-const SIDE = 1; // steps per leg of a loop before turning
-const BUDGET = 4; // trail length before heading home
-const CAP = 200; // flood-fill node cap for space/unowned estimate
-const HOME_W = 10; // pull toward home once budget is spent
-const KILL = 30; // stepping onto an opponent trail kills its owner
-const COLLIDE = -90; // an opponent may move into the same cell this tick
-const TRAP = -400; // very little room to move from the candidate cell
-const EARLY_HOME = -70; // closing a loop before the budget is spent
-const STRAIGHT = 4;
-const TURN = 6;
-const PROX_R = 3; // opponent heads within this Manhattan distance are penalised
-const PROX = 12;
-
-export default function factory(rng) {
-  const mark = new Uint32Array(N);
-  const hmark = new Uint32Array(N);
+  const seen = new Uint32Array(N);
   const dist = new Int32Array(N);
-  const queue = new Uint16Array(N);
-  const danger = new Uint8Array(N);
-  let stamp = 0,
-    hstamp = 0,
-    prevDir = -1,
-    legLen = 0,
-    unowned = 0;
+  const queue = new Int32Array(N);
+  let stamp = 0;
 
-  function explore(start, id, trail, owner) {
+  // Per-call view of the board, set at the top of each move.
+  let owner = null;
+  let trail = null;
+  let id = 0;
+
+  // Neighbour of cell i in direction k (0 up, 1 right, 2 down, 3 left), or -1.
+  function nb(i, k) {
+    const x = i % W;
+    if (k === 0) return i >= W ? i - W : -1;
+    if (k === 1) return x < W - 1 ? i + 1 : -1;
+    if (k === 2) return i < N - W ? i + W : -1;
+    return x > 0 ? i - 1 : -1;
+  }
+
+  // Free cells (no trail) reachable from start, counted up to ROOM_CAP.
+  function room(start) {
     stamp++;
     let head = 0,
-      tail = 0,
-      reach = 0;
-    unowned = 0;
+      tail = 0;
     queue[tail++] = start;
-    mark[start] = stamp;
-    while (head < tail && reach < CAP) {
+    seen[start] = stamp;
+    while (head < tail && tail < ROOM_CAP) {
       const i = queue[head++];
-      reach++;
-      if (owner[i] === 0) unowned++;
-      const x = i % W,
-        y = (i - x) / W;
       for (let k = 0; k < 4; k++) {
-        const a = x + DX[k],
-          b = y + DY[k];
-        if (a < 0 || b < 0 || a >= W || b >= H) continue;
-        const j = b * W + a;
-        if (mark[j] !== stamp && trail[j] !== id && !(danger[j] & 2)) {
-          mark[j] = stamp;
+        const j = nb(i, k);
+        if (j >= 0 && seen[j] !== stamp && trail[j] === 0) {
+          seen[j] = stamp;
+          queue[tail++] = j;
+          if (tail >= ROOM_CAP) break;
+        }
+      }
+    }
+    return tail;
+  }
+
+  // Steps from start to the nearest own land, through anything except own trail.
+  function homeDist(start) {
+    if (owner[start] === id) return 0;
+    stamp++;
+    let head = 0,
+      tail = 0;
+    queue[tail++] = start;
+    seen[start] = stamp;
+    dist[start] = 0;
+    while (head < tail) {
+      const i = queue[head++];
+      if (dist[i] >= HOME_LIMIT) break;
+      for (let k = 0; k < 4; k++) {
+        const j = nb(i, k);
+        if (j < 0 || seen[j] === stamp || trail[j] === id) continue;
+        seen[j] = stamp;
+        dist[j] = dist[i] + 1;
+        if (owner[j] === id) return dist[j];
+        queue[tail++] = j;
+      }
+    }
+    return HOME_LIMIT;
+  }
+
+  // Land owned after closing a loop on cell t, mirroring the engine's capture:
+  // flood from the rim across everything not already ours; the rest becomes ours.
+  function enclosedLand(t) {
+    stamp++;
+    const blocked = (i) => i === t || owner[i] === id || trail[i] === id;
+    let head = 0,
+      tail = 0;
+    const seed = (r) => {
+      if (seen[r] !== stamp && !blocked(r)) {
+        seen[r] = stamp;
+        queue[tail++] = r;
+      }
+    };
+    for (let x = 0; x < W; x++) {
+      seed(x);
+      seed(N - W + x);
+    }
+    for (let y = 0; y < N; y += W) {
+      seed(y);
+      seed(y + W - 1);
+    }
+    while (head < tail) {
+      const i = queue[head++];
+      for (let k = 0; k < 4; k++) {
+        const j = nb(i, k);
+        if (j >= 0 && seen[j] !== stamp && !blocked(j)) {
+          seen[j] = stamp;
           queue[tail++] = j;
         }
       }
     }
-    return reach;
+    return N - tail;
   }
 
-  return function ({ me, players, owner, trail }) {
-    const id = me.id,
-      x = me.x,
-      y = me.y,
-      d = me.dir,
-      out = me.out;
-    if (d !== prevDir) {
-      legLen = 0;
-      prevDir = d;
-    } else legLen++;
-    if (out === 0) legLen = 0;
+  return function ({ me, players, owner: board, trail: lines, tick }) {
+    owner = board;
+    trail = lines;
+    id = me.id;
+    const { x, y, dir: d, out } = me;
 
-    danger.fill(0);
-    for (const q of players) {
-      if (q.id === id || !q.alive) continue;
-      danger[q.y * W + q.x] |= 1;
-      for (let k = 0; k < 4; k++) {
-        if (k === (q.dir + 2) % 4) continue;
-        const a = q.x + DX[k],
-          b = q.y + DY[k];
-        if (a >= 0 && b >= 0 && a < W && b < H) danger[b * W + a] |= 2;
-      }
-    }
+    let best = -Infinity;
+    let pick = d;
+    for (const c of [d, (d + 1) & 3, (d + 3) & 3]) {
+      const nx = x + DX[c];
+      const ny = y + DY[c];
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const t = ny * W + nx;
+      if (trail[t] === id) continue;
 
-    // Distance to nearest owned cell, only needed while on a trail.
-    if (out > 0) {
-      hstamp++;
-      let head = 0,
-        tail = 0;
-      for (let i = 0; i < N; i++)
-        if (owner[i] === id) {
-          hmark[i] = hstamp;
-          dist[i] = 0;
-          queue[tail++] = i;
-        }
-      while (head < tail) {
-        const i = queue[head++];
-        const cx = i % W,
-          cy = (i - cx) / W;
-        for (let k = 0; k < 4; k++) {
-          const a = cx + DX[k],
-            b = cy + DY[k];
-          if (a < 0 || b < 0 || a >= W || b >= H) continue;
-          const j = b * W + a;
-          if (hmark[j] !== hstamp && trail[j] !== id) {
-            hmark[j] = hstamp;
-            dist[j] = dist[i] + 1;
-            queue[tail++] = j;
-          }
-        }
-      }
-    }
-
-    let bestS = -Infinity,
-      bestK = d;
-    const opts = [d, (d + 1) % 4, (d + 3) % 4];
-    for (const k of opts) {
-      const a = x + DX[k],
-        b = y + DY[k];
-      if (a < 0 || b < 0 || a >= W || b >= H) continue;
-      const c = b * W + a;
-      if (trail[c] === id) continue;
       let s = 0;
-      if (trail[c]) s += KILL;
-      if (danger[c] & 2) s += COLLIDE;
-      const reach = explore(c, id, trail, owner);
-      if (reach < 20) s += TRAP;
-      // Opponents hunt and cut trails; keep clear of nearby heads.
+      // Cutting a foreign trail eliminates its owner; the cutter survives.
+      if (trail[t]) s += KILL_W;
+
+      // Another head could step onto t on the same tick: head-on collisions kill both.
       for (const q of players) {
-        if (q.id === id || !q.alive) continue;
-        const md = Math.abs(q.x - a) + Math.abs(q.y - b);
-        if (md <= PROX_R) s -= (PROX_R + 1 - md) * PROX;
+        if (!q.alive || q.id === id) continue;
+        if (Math.abs(q.x - nx) + Math.abs(q.y - ny) <= 1) s -= RISK_W;
       }
-      if (out === 0) {
-        s += unowned + (k === d ? STRAIGHT : 0);
-      } else if (out < BUDGET) {
-        if (owner[c] === id) s += EARLY_HOME;
-        s += unowned * 0.5;
-        if (legLen < SIDE && k === d) s += STRAIGHT;
-        if (legLen >= SIDE && k !== d) s += TURN;
-      } else {
-        const hd = hmark[c] === hstamp ? dist[c] : 60;
-        s -= HOME_W * hd;
+
+      s += room(t);
+
+      if (out > 0) {
+        if (owner[t] === id) s += CAPTURE_W * (enclosedLand(t) - me.area);
+        s -= OUT_W * out;
+        if (out >= OUT_SOFT) s -= HOME_W * homeDist(t);
       }
-      if (s > bestS) {
-        bestS = s;
-        bestK = k;
+
+      s += rng() * 0.01;
+      if (s > best) {
+        best = s;
+        pick = c;
       }
     }
-    return bestK;
+    return pick;
   };
 }
