@@ -11,7 +11,7 @@ export function random(seed) {
 }
 
 // Flood from the rim. Only the closing player's own land blocks water.
-function capture(owner, trail, id, W, H) {
+function capture(owner, trail, id, W, H, walls) {
   const N = W * H;
   const seen = new Uint8Array(N),
     queue = new Uint16Array(N);
@@ -43,11 +43,53 @@ function capture(owner, trail, id, W, H) {
     if (i >= W) push(i - W);
     if (i < N - W) push(i + W);
   }
-  for (let i = 0; i < N; i++) if (!seen[i]) owner[i] = id;
+  for (let i = 0; i < N; i++) if (!seen[i] && !walls[i]) owner[i] = id;
+}
+
+function terrain(W, H, layout, seed, players) {
+  const walls = new Uint8Array(W * H),
+    rng = random(seed ^ 0x33aa66ff);
+  if (layout === "open") return walls;
+  if (!["islands", "lanes", "notches"].includes(layout))
+    throw RangeError("Unknown terrain");
+  // Obstacles leave a clear approach to each spawn.
+  function block(x, y) {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    if (
+      players.some((p) => Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) <= 4)
+    )
+      return;
+    walls[y * W + x] = 1;
+  }
+  if (layout === "islands") {
+    for (let i = 0; i < Math.ceil((W * H) / 160); i++) {
+      const x = Math.floor(rng() * W),
+        y = Math.floor(rng() * H);
+      for (let j = 0; j < 3; j++)
+        for (let k = 0; k < 3; k++) block(x + j, y + k);
+    }
+  } else if (layout === "lanes") {
+    for (let x = 10; x < W - 5; x += 13) {
+      const phase = Math.floor(rng() * 17);
+      for (let y = 3; y < H - 3; y++) if ((y + phase) % 17 < 10) block(x, y);
+    }
+  } else {
+    for (let x = 0; x < W; x++)
+      for (let y = 0; y < H; y++) {
+        if (
+          Math.min(x, W - 1 - x) + Math.min(y, H - 1 - y) <
+          Math.floor(H * 0.23)
+        )
+          block(x, y);
+        if (Math.abs(x - W / 2) < W * 0.08 && Math.min(y, H - 1 - y) < H * 0.19)
+          block(x, y);
+      }
+  }
+  return walls;
 }
 
 export class Game {
-  constructor(factories, seed, { W, H, LIMIT } = standard) {
+  constructor(factories, seed, { W, H, LIMIT, layout = "open" } = standard) {
     const count = factories.length;
     if (
       count < 2 ||
@@ -60,7 +102,7 @@ export class Game {
       LIMIT < 1
     )
       throw RangeError("Invalid arena");
-    this.config = Object.freeze({ W, H, LIMIT, count });
+    this.config = Object.freeze({ W, H, LIMIT, count, layout });
     const N = W * H,
       columns = Math.min(
         count,
@@ -93,8 +135,12 @@ export class Game {
         out: 0,
       };
     });
+    this.walls = terrain(W, H, layout, seed, this.players);
     this.bots = factories.map((factory, i) =>
-      factory(random(seed ^ Math.imul(i + 1, 2654435761)), this.config),
+      factory(random(seed ^ Math.imul(i + 1, 2654435761)), {
+        ...this.config,
+        walls: this.walls.slice(),
+      }),
     );
   }
   get done() {
@@ -134,7 +180,14 @@ export class Game {
       p.x += dx[p.dir];
       p.y += dy[p.dir];
       const hit = trail[p.y * W + p.x];
-      if (p.x < 0 || p.y < 0 || p.x >= W || p.y >= H || hit === p.id)
+      if (
+        p.x < 0 ||
+        p.y < 0 ||
+        p.x >= W ||
+        p.y >= H ||
+        this.walls[p.y * W + p.x] ||
+        hit === p.id
+      )
         p.alive = false;
       else if (hit) {
         players[hit - 1].alive = false;
@@ -156,7 +209,7 @@ export class Game {
       if (p.alive) {
         const i = p.y * W + p.x;
         if (owner[i] === p.id) {
-          if (p.out) capture(owner, trail, p.id, W, H);
+          if (p.out) capture(owner, trail, p.id, W, H, this.walls);
           p.out = 0;
         } else {
           trail[i] = p.id;
