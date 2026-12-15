@@ -1,0 +1,66 @@
+  // Per-opponent features for the learned risk of losing a return cell.
+  // All samples and predictions use information available before moving.
+  const fv = new Int16Array(34);
+  function features(i, time, q) {
+    const cells = histories[q.id];
+    if (!cells.length) return false;
+    const x = i%W, y = i/W|0;
+    const box = rectangles[q.id];
+    const dx = Math.max(box[0]-x,x-box[1]), dy = Math.max(box[2]-y,y-box[3]);
+    if (Math.max(dx,0)+Math.max(dy,0) > 15) return false;
+    let near = 1000, at = 0, tMask = 0;
+    for (let k = 0; k < cells.length; k++) {
+      const j = cells[k], z = man(i,j);
+      if (z < near) {near = z; at = k;}
+      if (j%W === x) tMask |= j < i ? 1 : 4;
+      else if ((j/W|0) === y) tMask |= j < i ? 8 : 2;
+    }
+    const hx = q.x-x, hy = q.y-y;
+    const along = q.dir===1 ? -hx : q.dir===3 ? hx : q.dir===0 ? hy : -hy;
+    const head = Math.abs(hx) + Math.abs(hy);
+    const width = box[1]-box[0], height = box[3]-box[2];
+    const start = cells[0];
+    let count = 0, seal = 0, trailRays = 0, squeeze = 0, adjacent = 0, homeGap = 30;
+    let nearest = 30, boundary = 0, cost = 0, missing = 0;
+    let toward = 30, straight = 30;
+    for (let d = 0; d < 4; d++) {
+      const length = d===0 ? y : d===1 ? W-1-x : d===2 ? H-1-y : x;
+      const h = d===0 ? q.y : d===1 ? W-1-q.x : d===2 ? H-1-q.y : q.x;
+      let dist = 30, home = 30;
+      const stride = delta[d];
+      for (let k=1; k<=Math.min(length,22); k++) {
+        if (owner[i+stride*k] === q.id) { dist=k; break; }
+      }
+      for (let k=1; k<=Math.min(h,20); k++) {
+        if (owner[pos(q)+stride*k] === q.id) { home=k; break; }
+      }
+      if (home < homeGap) homeGap = home;
+      if (d === q.dir) straight = home;
+      if (dist < nearest) nearest = dist;
+      if (dist === 1) adjacent++;
+      if (dist <= 4) boundary++;
+      if (dist < 30) count++;
+      if (tMask & (1<<d)) trailRays++;
+      if (dist < 30 || (tMask & (1<<d))) seal++;
+      else {
+        missing++;
+        const a = d===0 ? -hy : d===1 ? hx : d===2 ? hy : -hx;
+        const gap = head - Math.max(0,a);
+        if (gap > time) squeeze++;
+        cost = Math.max(cost,gap);
+      }
+      if (home < 30 && man(i,pos(q)+home*stride) < toward)
+        toward = man(i,pos(q)+home*stride);
+    }
+    fv[0]=time; fv[1]=q.out; fv[2]=head; fv[3]=head-time;
+    fv[4]=along; fv[5]=head-Math.abs(along); fv[6]=near; fv[7]=at;
+    fv[8]=Math.max(dx,dy); fv[9]=Math.min(dx,dy); fv[10]=Math.max(width,height);
+    fv[11]=Math.min(width,height); fv[12]=man(start,i); fv[13]=man(start,pos(q));
+    fv[14]=count; fv[15]=seal; fv[16]=trailRays; fv[17]=squeeze; fv[18]=cost-time;
+    fv[19]=nearest; fv[20]=boundary; fv[21]=adjacent; fv[22]=homeGap;
+    fv[23]=straight; fv[24]=homeGap-time; fv[25]=straight-time; fv[26]=toward;
+    fv[27]=Math.min(x,y,W-1-x,H-1-y); fv[28]=q.out-width-height;
+    fv[29]=Math.min(Math.abs(hx),Math.abs(hy)); fv[30]=Math.min(Math.abs(x-start%W),Math.abs(y-(start/W|0)));
+    fv[31]=near-time; fv[32]=head+near-q.out; fv[33]=man(start,pos(q))-time;
+    return true;
+  }

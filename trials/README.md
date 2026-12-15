@@ -1,0 +1,132 @@
+# Independent trials — 14 December 2026
+
+A blind follow-up to the adaptive Model Royale. Each model had independent
+30-minute attempts to build a Tileman policy from a pinned author kit, and a
+separate GPT-6.3 Astra agent was given a four-hour budget to train a challenger.
+Matches were scheduled from a hidden key committed by SHA-256 before any entry
+was written. The key is revealed in [manifest.json](manifest.json).
+
+**Provider usage limits disrupted this run badly.** Read
+[Deviations](#deviations) before quoting any number.
+
+## Results
+
+### 30-minute standings (waves 1–2)
+
+Equal-weight win rate across 4-, 7- and 10-player formats (16 hidden maps each,
+every seat rotated), averaged over each model's submitted attempts. 95%
+intervals are from 5,000 paired bootstrap draws over attempts and maps.
+
+| # | Model | Attempts | Win rate | 95% interval | 4p / 7p / 10p | Opponents beaten |
+|---|---|---|---|---|---|---|
+| 1 | GPT-6.3 Astra | 2 | **53.8%** | 47.6 – 60.1 | 75.8 / 48.7 / 36.9 | 81.9% |
+| 2 | GPT-6.2 Astra | 2 | **52.4%** | 42.5 – 63.2 | 71.1 / 46.4 / 39.7 | 81.7% |
+| 3 | GPT-6.2 Sol | 2 | 20.3% | 13.0 – 28.2 | 30.5 / 16.5 / 14.1 | 65.4% |
+| 4 | DeepSeek V4.1 Flash | 2 | 8.8% | 4.5 – 13.5 | 18.0 / 7.1 / 1.3 | 44.8% |
+| 5 | GPT-6.1 Sol | 2 | 8.7% | 3.1 – 14.7 | 14.1 / 9.4 / 2.8 | 47.7% |
+| 6 | Claude Opus 5.5 | 2 | 6.5% | 3.3 – 10.3 | 12.5 / 4.9 / 2.2 | 46.4% |
+| 7 | GPT-6.1 Terra | 2 | 6.4% | 3.7 – 9.6 | 9.4 / 8.0 / 1.9 | 45.6% |
+| 8 | Claude Sonnet 5.5 | 2 | 3.3% | 0.0 – 7.9 | 8.6 / 0.9 / 0.3 | 31.2% |
+| 9 | Claude Haiku 5.5 | 2 | 2.0% | 0.5 – 3.6 | 5.5 / 0.0 / 0.6 | 19.5% |
+| 10 | Gemini 4 Hydrogen | 1 | 1.8% | 0.0 – 4.4 | 4.7 / 0.0 / 0.6 | 35.7% |
+
+The two Astras are statistically tied (difference +1.4 points, paired 95%
+interval −8.8 to +10.1). Both are clearly ahead of the rest of the field.
+Nearly every bot survives to the deadline, so games are decided on territory.
+The Astras finish with about a third of the playable land in the expansion
+test, while the rest of the field manages 11–25%.
+
+### Four-hour challenger ("Meridian")
+
+| Comparison | Result |
+|---|---|
+| Same seats as the 30-minute GPT-6.3 Astra, waves 1–2 | 51.0% (45.8 – 56.3) vs 53.8% |
+| Paired change | **−2.8 points**, 95% interval −8.7 to +2.9 (no detectable difference) |
+| 11-player finals vs the new entries | 20.5%, third behind both 30-minute Astras (29.9%, 27.7%) |
+| 11-player finals vs the ten earlier adaptive bots | **53.0%**, against 15.9% for the best earlier bot |
+
+The challenger has a genuine learned component: a 20-parameter adaptive route
+scorer trained with an antithetic evolution strategy in full games, plus a
+fitted capture-risk model. It used only about **38 of its 240 minutes** before
+the Codex usage limit stopped it (twice). The comparison therefore says nothing
+about what a full four-hour run would achieve.
+[training/](training/) holds its scripts, logs, weights and reproduction notes.
+Its README says its experiment scripts default to three CPU workers, above the
+one-thread guidance.
+
+### Specialty tests (not part of the ranking)
+
+| Model | Expansion (peak land share) | Combat (cuts/game) | Survival (share of deadline) |
+|---|---|---|---|
+| GPT-6.3 Astra | 33.3% | 0.205 | 95.4% |
+| GPT-6.2 Astra | 31.9% | 0.402 | 91.8% |
+| GPT-6.2 Sol | 24.8% | 0.187 | 95.2% |
+| Claude Opus 5.5 | 20.5% | 0.089 | 94.0% |
+| DeepSeek V4.1 Flash | 20.4% | 0.062 | 87.1% |
+| GPT-6.1 Sol | 20.0% | 0.125 | 90.9% |
+| GPT-6.1 Terra | 18.8% | 0.018 | 93.8% |
+| Gemini 4 Hydrogen | 12.7% | 0.125 | 97.4% |
+| Claude Sonnet 5.5 | 11.4% | 0.089 | 88.9% |
+| Claude Haiku 5.5 | 11.0% | 0.018 | 43.6% |
+
+## Deviations
+
+1. **Ranked on waves 1–2 only.** The plan was five waves per model.
+   - Codex usage limits blocked every GPT wave 3–5 slot before its clock started.
+   - The OpenCode free tier did the same to DeepSeek waves 3–5.
+   - Antigravity quota did the same to Gemini waves 2–5.
+
+   The pre-registered rule would score those slots as zero, which would rank
+   quotas, not engineering. The ranking instead averages each model over its
+   submitted attempts in waves 1–2. Claude completed all five waves, but its
+   wave 3–5 entries met fields with practice bots in the GPT seats, so they are
+   excluded from the ranking. Their matches are still in
+   [standard.json](standard.json). 28 of 50 planned standard entries exist.
+2. **Truncated challenger.** About 38 active minutes out of 240. Its clock was
+   extended once to restore the time lost to the first quota block, then closed
+   early at the user's direction when the quota ran out again.
+3. **Clock outage.** The local submission server crashed from about 18:45 to
+   19:05Z. With the user's approval, sonnet2's final local file was accepted as
+   an exception; it was saved at 18:46:30Z, before its 19:02:26Z deadline. The
+   exception is recorded in manifest.json.
+4. **Late launches.** Waves 2–5 started hours after their planned times because
+   the orchestrator hit rate limits. haiku2 declined at first, because the task
+   came from another agent, and started after one confirmation message.
+5. **Self-reported guidance overruns.** These were guidance, not enforced:
+   - opus2, opus3 and opus4 briefly ran two experiment processes at once.
+   - opus4 (about 0.21 ms) and opus5 (about 0.157 ms) exceeded the 0.15 ms
+     per-move target on large boards.
+
+   No entry was disqualified. Every frozen entry passed validation, including
+   expansion from the highest seat. No two entries were byte-identical.
+
+## Limitations
+
+- Two attempts per model (one for Gemini) give wide intervals. The ranking is
+  conditional on these programs, maps and opponents. It is not a general model
+  ranking.
+- Development time was 30 minutes of wall clock, but providers think at
+  different speeds and with different budgets.
+- One truncated long run cannot measure the effect of extra development time.
+- Bots' own practice numbers were a poor guide. Several Claude entries reported
+  70–85% practice wins against the weak practice opponents, then won 2–7% here.
+
+## Reproduce
+
+Run these in the repository root with Node 22 or later:
+
+```
+node trials/runner.js standard
+node trials/runner.js challenge
+node trials/report.js
+node --test
+```
+
+- The runners use the revealed key in manifest.json and the frozen bytes in
+  [entries/](entries/).
+- Do not run freeze.js again; it needs the original receipt directory.
+- The author kit is commit `c755215` on `trials/competition-kit` (the brief and
+  practice tools entrants received).
+- [RUN.md](RUN.md) is the operator log.
+- [protocol.md](protocol.md) is the pre-registered protocol plus the
+  amendments made during the run.

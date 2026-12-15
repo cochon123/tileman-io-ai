@@ -1,0 +1,299 @@
+{
+  "commitment": "d21a02212682102d19e09eaddf81a2617fea0322d95d0a31de8e0c8f92b48ed6",
+  "entries": {
+    "a631": {
+      "start": "2026-12-14T16:50:53.156Z",
+      "deadline": "2026-12-14T17:20:53.156Z",
+      "received": "2026-12-14T17:05:50.208Z",
+      "hash": "c2af48726c39e40ad561b416d5afaaf0a5a440e5014e8fbd0ac7c517ec688d1c",
+      "checkpoints": 4
+    },
+    "a621": {
+      "start": "2026-12-14T16:50:59.143Z",
+      "deadline": "2026-12-14T17:20:59.143Z",
+      "received": "2026-12-14T17:08:18.102Z",
+      "hash": "9c911acaf3f132d48376bb7cac0d08db8897f97ca0574ae5d74a75e82c21f49f",
+      "checkpoints": 6
+    },
+    "s621": {
+      "start": "2026-12-14T16:51:07.403Z",
+      "deadline": "2026-12-14T17:21:07.403Z",
+      "received": "2026-12-14T17:08:58.942Z",
+      "hash": "d7755309426749be3cd4d9afa3f5644701ae40c09a2b5379b893bc0e05994bfe",
+      "checkpoints": 3
+    },
+    "s611": {
+      "start": "2026-12-14T16:51:10.536Z",
+      "deadline": "2026-12-14T17:21:10.536Z",
+      "received": "2026-12-14T17:07:47.590Z",
+      "hash": "237c1a5bbd022e4317e139419b41250a29e06ebec3e551358d01b6a20ebc9ad6",
+      "checkpoints": 5
+    },
+    "terra1": {
+      "start": "2026-12-14T16:51:14.912Z",
+      "deadline": "2026-12-14T17:21:14.912Z",
+      "received": "2026-12-14T17:02:30.043Z",
+      "hash": "09de82a7d7b845d96e80608784fdcee72b5053b2e2d3f49767b0742d21bb98ba",
+      "checkpoints": 4
+    },
+    "opus1": {
+      "start": "2026-12-14T16:51:18.780Z",
+      "deadline": "2026-12-14T17:21:18.780Z",
+      "received": "2026-12-14T17:09:51.324Z",
+      "hash": "885aea86cd4514c9a579006f52191c18b16819e2fa1902a8a5629f8828aaaaf9",
+      "checkpoints": 4
+    },
+    "sonnet1": {
+      "start": "2026-12-14T16:51:27.181Z",
+      "deadline": "2026-12-14T17:21:27.181Z",
+      "received": "2026-12-14T17:12:40.567Z",
+      "hash": "bd035784dec8d330385bf4faa02463de62eea9a9b6000d3ed858c65c163f6ded",
+      "checkpoints": 5
+    },
+    "haiku1": {
+      "start": "2026-12-14T16:51:29.779Z",
+      "deadline": "2026-12-14T17:21:29.779Z",
+      "received": "2026-12-14T17:00:31.289Z",
+      "hash": "588f79355e4f3910c9a23399de40e6b9977b641758472a656d524160dfad19be",
+      "checkpoints": 4
+    },
+    "flash1": {
+      "start": "2026-12-14T16:51:39.328Z",
+      "deadline": "2026-12-14T17:21:39.328Z",
+      "received": "2026-12-14T17:11:15.608Z",
+      "hash": "f3d89f923fc8da11014359ef3190d2b2c85f5bf0bec3aca40f9ce25d0501c4d1",
+      "checkpoints": 4
+    },
+    "gemini1": {
+      "start": "2026-12-14T16:51:41.693Z",
+      "deadline": "2026-12-14T17:21:41.693Z",
+      "received": "2026-12-14T16:56:36.445Z",
+      "hash": "6ba790a2ae912aa0fc10ffeab4c9972b7fbd8090e85b873868f871db8ab3cd20",
+      "checkpoints": 2
+    },
+    "a632": {
+      "start": "2026-12-14T22:00:31.137Z",
+      "deadline": "2026-12-14T22:30:31.137Z",
+      "received": "2026-12-14T22:18:30.882Z",
+      "hash": "390641ca93b566a166e43932e976ce456ae3c4ba122d442eb3624e523dea27db",
+      "checkpoints": 7
+    },
+    "a622": {
+      "start": "2026-12-14T22:00:34.237Z",
+      "deadline": "2026-12-14T22:30:34.237Z",
+      "received": "2026-12-14T22:10:43.906Z",
+      "hash": "7050ea19a41f0f0f41b74cafb62297487674c838d5221356d5962168bc3addd9",
+      "checkpoints": 4
+    },
+    "s622": {
+      "start": "2026-12-14T22:00:35.867Z",
+      "deadline": "2026-12-14T22:30:35.867Z",
+      "received": "2026-12-14T22:18:23.215Z",
+      "hash": "d2c1e01746bcac9d02a9b52125f02201ab4f47307c92aaa8b5f6a6680f0e08d7",
+      "checkpoints": 4
+    },
+    "s612": {
+      "start": "2026-12-14T22:00:37.041Z",
+      "deadline": "2026-12-14T22:30:37.041Z",
+      "received": "2026-12-14T22:18:52.878Z",
+      "hash": "a80f0f0aefec7432e92676edf5fc442f7943999480e736e5249686c1b34fe9fd",
+      "checkpoints": 4
+    },
+    "terra2": {
+      "start": "2026-12-14T22:00:39.917Z",
+      "deadline": "2026-12-14T22:30:39.917Z",
+      "received": "2026-12-14T22:12:41.870Z",
+      "hash": "2327379ca50ff2f25a0b12295ecbf0b3e76d74908b71ae5fdc98729913dc7608",
+      "checkpoints": 4
+    },
+    "opus2": {
+      "start": "2026-12-14T18:32:48.992Z",
+      "deadline": "2026-12-14T19:02:48.992Z",
+      "received": "2026-12-14T18:42:46.700Z",
+      "hash": "f91f031170c25453f5b2b7245edea8c0e940048a98245d0303ff3e6634abc2b0",
+      "checkpoints": 4
+    },
+    "sonnet2": {
+      "start": "2026-12-14T18:32:52.450Z",
+      "deadline": "2026-12-14T19:02:52.450Z",
+      "received": "2026-12-14T18:46:30.913Z",
+      "hash": "6f65071bc55646f00329b85b79917be330b41ae468413b6300918867864a758d",
+      "checkpoints": 3,
+      "exception": {
+        "acceptedFile": "sonnet2-1797273990913.js",
+        "hash": "6f65071bc55646f00329b85b79917be330b41ae468413b6300918867864a758d",
+        "received": "2026-12-14T18:46:30.913Z",
+        "reason": "Clock server crashed 2026-12-14 ~18:45Z-19:05Z (organiser fault). Entrant reported ECONNREFUSED on every submit until its 19:02:26Z deadline. File last saved 18:46:30Z in its worktree, before the deadline. User approved accepting it as a documented exception.",
+        "approvedBy": "user",
+        "recordedAt": "2026-12-14T20:50:11.394Z"
+      }
+    },
+    "haiku2": {
+      "start": "2026-12-14T18:33:23.364Z",
+      "deadline": "2026-12-14T19:03:23.364Z",
+      "received": "2026-12-14T18:35:22.705Z",
+      "hash": "0dfca0a558627db3c0ab837b4809134041df95e2b053a4d25c7f7d747109894d",
+      "checkpoints": 3
+    },
+    "flash2": {
+      "start": "2026-12-14T18:32:54.296Z",
+      "deadline": "2026-12-14T19:02:54.296Z",
+      "received": "2026-12-14T18:43:55.504Z",
+      "hash": "d3684aac6b14080a452d0551acfddfaa7f7f38e89ff1303cc62152bcb17fe278",
+      "checkpoints": 3
+    },
+    "gemini2": {
+      "start": "2026-12-14T18:32:58.413Z",
+      "deadline": "2026-12-14T19:02:58.413Z",
+      "missing": "No accepted checkpoint"
+    },
+    "a633": {
+      "missing": "No clock registration"
+    },
+    "a623": {
+      "missing": "No clock registration"
+    },
+    "s623": {
+      "missing": "No clock registration"
+    },
+    "s613": {
+      "missing": "No clock registration"
+    },
+    "terra3": {
+      "missing": "No clock registration"
+    },
+    "opus3": {
+      "start": "2026-12-14T20:51:12.375Z",
+      "deadline": "2026-12-14T21:21:12.375Z",
+      "received": "2026-12-14T21:09:33.888Z",
+      "hash": "ae4c69e4e5ed0888685ac654b265dcbde65bf4312648cc2f5401b5017b2472c7",
+      "checkpoints": 4
+    },
+    "sonnet3": {
+      "start": "2026-12-14T20:51:16.508Z",
+      "deadline": "2026-12-14T21:21:16.508Z",
+      "received": "2026-12-14T20:56:21.976Z",
+      "hash": "eba826af4e46cdb069e707fa77d5e9b5255371223260b3ece59c88e936124e10",
+      "checkpoints": 5
+    },
+    "haiku3": {
+      "start": "2026-12-14T20:51:15.633Z",
+      "deadline": "2026-12-14T21:21:15.633Z",
+      "received": "2026-12-14T20:56:49.770Z",
+      "hash": "e28ee004b30ee463435770527b571d33d9e199d6e9ce5eeb50432fb4c35c81f2",
+      "checkpoints": 4
+    },
+    "flash3": {
+      "missing": "No clock registration"
+    },
+    "gemini3": {
+      "missing": "No clock registration"
+    },
+    "a634": {
+      "missing": "No clock registration"
+    },
+    "a624": {
+      "missing": "No clock registration"
+    },
+    "s624": {
+      "missing": "No clock registration"
+    },
+    "s614": {
+      "missing": "No clock registration"
+    },
+    "terra4": {
+      "missing": "No clock registration"
+    },
+    "opus4": {
+      "start": "2026-12-14T21:25:31.560Z",
+      "deadline": "2026-12-14T21:55:31.560Z",
+      "received": "2026-12-14T21:44:40.548Z",
+      "hash": "38b2d1739b9c7582451d19faf14aa852702e6bc2ba987a3f7d63215c072467dd",
+      "checkpoints": 4
+    },
+    "sonnet4": {
+      "start": "2026-12-14T21:25:35.548Z",
+      "deadline": "2026-12-14T21:55:35.548Z",
+      "received": "2026-12-14T21:42:49.566Z",
+      "hash": "63facbae8fea24f029813cab89f3af31cc2cb2008f289f782a91f8ccf70ca6e5",
+      "checkpoints": 5
+    },
+    "haiku4": {
+      "start": "2026-12-14T21:25:38.450Z",
+      "deadline": "2026-12-14T21:55:38.450Z",
+      "received": "2026-12-14T21:35:23.530Z",
+      "hash": "651d889760c154685508120ee362a040d159c3b4c3bb113b2a6152c665be568b",
+      "checkpoints": 3
+    },
+    "flash4": {
+      "missing": "No clock registration"
+    },
+    "gemini4": {
+      "missing": "No clock registration"
+    },
+    "a635": {
+      "missing": "No clock registration"
+    },
+    "a625": {
+      "missing": "No clock registration"
+    },
+    "s625": {
+      "missing": "No clock registration"
+    },
+    "s615": {
+      "missing": "No clock registration"
+    },
+    "terra5": {
+      "missing": "No clock registration"
+    },
+    "opus5": {
+      "start": "2026-12-14T22:00:38.475Z",
+      "deadline": "2026-12-14T22:30:38.475Z",
+      "received": "2026-12-14T22:10:03.360Z",
+      "hash": "fc49997d33e38e56ff8a9effb2fca681e5a61755a6b70640cdbdc1a8b5cf1a38",
+      "checkpoints": 4
+    },
+    "sonnet5": {
+      "start": "2026-12-14T22:00:42.409Z",
+      "deadline": "2026-12-14T22:30:42.409Z",
+      "received": "2026-12-14T22:11:12.948Z",
+      "hash": "b1ff05a304e0eebdc6bb6548c663f01ca54654a8ed57b400c4be237c863797f6",
+      "checkpoints": 4
+    },
+    "haiku5": {
+      "start": "2026-12-14T22:00:42.217Z",
+      "deadline": "2026-12-14T22:30:42.217Z",
+      "received": "2026-12-14T22:06:46.206Z",
+      "hash": "08e543de17ddbd6e2fa4d3fa0bc90990ff0c766658908b7bb4ab491a7ebe5c4e",
+      "checkpoints": 4
+    },
+    "flash5": {
+      "missing": "No clock registration"
+    },
+    "gemini5": {
+      "missing": "No clock registration"
+    },
+    "long": {
+      "start": "2026-12-14T16:50:36.171Z",
+      "deadline": "2026-12-15T00:11:36.171Z",
+      "received": "2026-12-14T22:18:21.199Z",
+      "hash": "b12d30fa3f13101f1cf80f6029a6d91202ec06418ef08506033b8a6309d79f2a",
+      "checkpoints": 7,
+      "exception": {
+        "extensionMinutes": 201,
+        "previousDeadline": "2026-12-14T20:50:36.171Z",
+        "newDeadline": "2026-12-15T01:40:36.171Z",
+        "reason": "Codex usage limit stopped the challenger at 17:10:09Z after 19.5 of 240 min; user approved restoring the lost 220 min after the quota reset",
+        "approvedBy": "user",
+        "recordedAt": "2026-12-14T22:00:17.494Z",
+        "closedEarly": {
+          "at": "2026-12-15T00:12:32.116Z",
+          "previousDeadline": "2026-12-15T01:40:36.171Z",
+          "newDeadline": "2026-12-15T00:11:36.171Z",
+          "reason": "Codex usage limit blocked the challenger again from about 22:19Z (reset about 03:00Z). The user chose to score now, so the window was closed at the current time. The challenger did about 38 active minutes in total (16:50-17:10Z and 22:00-22:19Z) with 7 receipts."
+        }
+      }
+    }
+  },
+  "key": "846314e8ebd5c49dbe0cd11e40f62e316e64c3ba492693dba92e76b35c085ee2"
+}
