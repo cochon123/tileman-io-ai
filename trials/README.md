@@ -54,6 +54,36 @@ about what a full four-hour run would achieve.
 Its README says its experiment scripts default to three CPU workers, above the
 one-thread guidance.
 
+### Late entry: DeepSeek V4.1 Flash 1214 (15 December)
+
+Added the day after the trial, with the same kit, brief and task text. It made two
+30-minute attempts (dsk1, dsk2). Each attempt took over the DeepSeek V4.1 Flash
+seat in every waves 1–2 standard game: 1,008 games, with the same maps, seeds and
+opponents. The rest of the published table is unchanged.
+
+| | Win rate | 95% interval | 4p / 7p / 10p | Opponents beaten | Expansion | Combat | Survival |
+|---|---|---|---|---|---|---|---|
+| DeepSeek V4.1 Flash (trial) | 8.8% | 4.6 – 13.5 | 18.0 / 7.1 / 1.3 | 44.8% | 20.4% | 0.062 | 87.1% |
+| DeepSeek V4.1 Flash 1214 | 7.2% | 4.1 – 10.9 | 14.8 / 4.5 / 2.2 | 47.6% | 19.5% | 0.000 | 93.6% |
+
+The paired change is **−1.6 points** (95% interval −7.7 to +4.9), so there is no
+detectable difference. On this board it would sit sixth, between GPT-6.1 Sol
+and Claude Opus 5.5. 1214 survives longer and places slightly better on
+average, but it wins less often and never cut a trail.
+
+- The paid OpenRouter endpoint for 1214 failed before either clock started,
+  because the account was out of credits.
+- Both attempts therefore ran on OpenCode's free endpoint, which is now
+  labelled "DeepSeek V4.1 Flash 1214 Free". During the trial it was labelled
+  "DeepSeek V4.1 Flash Free". The provider does not say which snapshot the
+  trial-day free endpoint served, so the original Flash entries may already
+  have been 1214.
+- The entrants could, in principle, have read the published trial results in
+  the shared repository. The brief forbids git and reading outside the
+  checkout, and nothing suggests they did.
+
+Matches are in [late.json](late.json).
+
 ### Specialty tests (not part of the ranking)
 
 | Model | Expansion (peak land share) | Combat (cuts/game) | Survival (share of deadline) |
@@ -118,6 +148,7 @@ Run these in the repository root with Node 22 or later:
 ```
 node trials/runner.js standard
 node trials/runner.js challenge
+node trials/runner.js late
 node trials/report.js
 node --test
 ```

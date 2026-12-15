@@ -293,6 +293,20 @@
           "reason": "Codex usage limit blocked the challenger again from about 22:19Z (reset about 03:00Z). The user chose to score now, so the window was closed at the current time. The challenger did about 38 active minutes in total (16:50-17:10Z and 22:00-22:19Z) with 7 receipts."
         }
       }
+    },
+    "dsk1": {
+      "start": "2026-12-15T15:44:59.846Z",
+      "deadline": "2026-12-15T16:14:59.846Z",
+      "received": "2026-12-15T16:10:35.654Z",
+      "hash": "8577a34615924f929c7301846177d00d7ff5f4cd78fbda0a9ea042a44c786867",
+      "checkpoints": 5
+    },
+    "dsk2": {
+      "start": "2026-12-15T15:45:00.555Z",
+      "deadline": "2026-12-15T16:15:00.555Z",
+      "received": "2026-12-15T16:00:57.143Z",
+      "hash": "c9ae9e7b53139b63d249da0cfee926ac3bcc705d7fe643bd81bb09c602567d31",
+      "checkpoints": 6
     }
   },
   "key": "846314e8ebd5c49dbe0cd11e40f62e316e64c3ba492693dba92e76b35c085ee2"

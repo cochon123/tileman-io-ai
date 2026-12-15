@@ -34,3 +34,7 @@ The pre-registered rule above scored missing entries as zero. Provider usage lim
 The four-hour challenger was stopped twice by the Codex usage limit. It had about 38 active minutes out of 240. Its clock was extended once to restore lost time and then closed early at the user's direction. Its paired comparison measures this truncated run, not a full four-hour effort.
 
 The clock server crashed for about 20 minutes. One entry (sonnet2) had its pre-deadline local file accepted as a documented exception. Every exception is recorded in manifest.json.
+
+## Late entry (15 December)
+
+DeepSeek V4.1 Flash 1214 was added after the results were published. It made two 30-minute attempts, matching the two ranked waves, with the original kit (commit c755215) and the same task text. Each attempt replaces the DeepSeek V4.1 Flash seat in every waves 1–2 standard and specialty game that held that seat. Seeds, maps, seat positions and all other opponents stay the same. The report gives its equal-weight win rate and a paired change against DeepSeek V4.1 Flash, with the same bootstrap over waves and maps. The published standings for the other models are not recomputed. Because the late entry is not part of their fields, it is shown as a separate row.

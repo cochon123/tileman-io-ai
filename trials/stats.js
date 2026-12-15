@@ -1,5 +1,5 @@
 ﻿import { random, rank } from "./game.js";
-import { authors, ids, formats, specialties } from "./schedule.js";
+import { authors, ids, late, formats, specialties } from "./schedule.js";
 
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const table = (n) => Array.from({ length: n }, () => Array(5).fill(0));
@@ -14,7 +14,7 @@ const longName = "GPT-6.3 Astra · 4 h";
 export function aggregate(matches, manifest) {
   const scores = {},
     pairs = {};
-  for (const id of [...ids, "long"]) {
+  for (const id of [...ids, "long", late.id]) {
     scores[id] = make();
     pairs[id] = make();
   }
@@ -200,5 +200,93 @@ export function analyze(
           ". "
         : "") +
       "The server enforced the submission deadline. CPU and RAM limits were requested. Inference speed varied by provider. Results apply to these programs, games and opponents.",
+  };
+}
+
+// Late entry: its games are the ranked standard games with its seat swapped in, so each
+// bootstrap draw uses the same maps and waves for both and the difference is paired.
+export function analyzeLate(standard, lateMatches, manifest, draws = 5000) {
+  const waveSet = Array.from({ length: late.waves }, (_, i) => i);
+  const present = (id) => {
+    const w = waveSet.filter((i) => !manifest.entries[id + (i + 1)]?.missing);
+    return w.length ? w : waveSet;
+  };
+  const sides = {
+    [late.seat]: aggregate(standard, manifest),
+    [late.id]: aggregate(lateMatches, manifest),
+  };
+  const groups = [...formats, "overall"];
+  const rows = (id, f, kind = "scores") =>
+    (f === "overall" ? formats : [f]).flatMap((g) => sides[id][kind][id][g]);
+  const rate = (id, f, kind) => {
+    const waves = perWave(rows(id, f, kind));
+    return mean(present(id).map((i) => waves[i]));
+  };
+  const rng = random(0x1214),
+    boot = Object.fromEntries(
+      [late.seat, late.id].map((id) => [
+        id,
+        Object.fromEntries(groups.map((f) => [f, []])),
+      ]),
+    );
+  for (let b = 0; b < draws; b++) {
+    const drawn = sample(waveSet.length, rng);
+    const total = { [late.seat]: 0, [late.id]: 0 };
+    for (const f of formats) {
+      const maps = sample(16, rng);
+      for (const id of [late.seat, late.id]) {
+        const ok = present(id);
+        let waves = drawn.filter((j) => ok.includes(j));
+        if (!waves.length) waves = ok;
+        let s = 0;
+        for (const i of maps)
+          for (const j of waves) s += sides[id].scores[id][f][i][j];
+        s /= maps.length * waves.length;
+        boot[id][f].push(s);
+        total[id] += s / formats.length;
+      }
+    }
+    for (const id of [late.seat, late.id]) boot[id].overall.push(total[id]);
+  }
+  const summarize = (id) => ({
+    id,
+    name: id === late.id ? late.name : authors[id],
+    attempts: present(id).length,
+    used: present(id).map((i) => i + 1),
+    pair: rate(id, "overall", "pairs"),
+    ...Object.fromEntries(
+      groups.map((f) => [
+        f,
+        {
+          rate: rate(id, f),
+          ci: interval(boot[id][f].slice()),
+          waves: perWave(rows(id, f)),
+        },
+      ]),
+    ),
+    ...Object.fromEntries(
+      specialties.map((f) => [
+        f,
+        mean(present(id).map((i) => perWave(sides[id].scores[id][f])[i])),
+      ]),
+    ),
+  });
+  const entry = summarize(late.id),
+    seat = summarize(late.seat);
+  const diff = boot[late.id].overall.map((x, b) => x - boot[late.seat].overall[b]);
+  return {
+    ...late,
+    games: lateMatches.length,
+    entry,
+    seat,
+    delta: entry.overall.rate - seat.overall.rate,
+    interval: interval(diff),
+    note:
+      late.name +
+      " was added after the trial. Its entries replaced the " +
+      authors[late.seat] +
+      " seat in every waves " +
+      waveSet.map((i) => i + 1).join("-") +
+      " standard game, with the same maps, seeds and opponents. Other models' published scores come from the original games.",
   };
 }

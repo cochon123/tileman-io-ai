@@ -1,10 +1,10 @@
 ﻿// Freeze accepted bytes outside the competition worktrees. Never execute a submission here.
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, basename } from "node:path";
-import { ids, digest, commitment } from "./schedule.js";
+import { ids, late, digest, commitment } from "./schedule.js";
 const [base, stage] = process.argv.slice(2);
-if (!base || !["standard", "challenge"].includes(stage))
-  throw Error("Expected path to batch and standard or challenge");
+if (!base || !["standard", "challenge", "late"].includes(stage))
+  throw Error("Expected path to batch and standard, challenge or late");
 const src = join(base, "receipts");
 const dest = new URL("./entries/", import.meta.url);
 mkdirSync(dest, { recursive: true });
@@ -22,7 +22,9 @@ const exceptions = existsSync(exceptionsFile)
 const slots =
   stage === "challenge"
     ? ["long"]
-    : Array.from({ length: 5 }, (_, i) => ids.map((x) => x + (i + 1))).flat();
+    : stage === "late"
+      ? Array.from({ length: late.waves }, (_, i) => late.id + (i + 1))
+      : Array.from({ length: 5 }, (_, i) => ids.map((x) => x + (i + 1))).flat();
 for (const id of slots) {
   const file = join(src, id + ".json");
   if (!existsSync(file)) {

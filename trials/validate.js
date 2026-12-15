@@ -3,17 +3,19 @@ import assert from "node:assert/strict";
 import { loadBots } from "./runner.js";
 import { play } from "./game.js";
 import { spar, veteran } from "./practice.js";
+import { late } from "./schedule.js";
 const manifest = JSON.parse(
   readFileSync(new URL("manifest.json", import.meta.url)),
 );
 const stage = process.argv[2];
-if (!["standard", "challenge"].includes(stage))
-  throw Error("Choose standard or challenge");
+if (!["standard", "challenge", "late"].includes(stage))
+  throw Error("Choose standard, challenge or late");
 const library = await loadBots(manifest, stage);
 const diagnose = [];
 for (const [slot, policy] of library) {
   if (
     (stage === "challenge" && slot !== "long") ||
+    (stage === "late" && !slot.startsWith(late.id)) ||
     manifest.entries[slot]?.missing
   )
     continue;

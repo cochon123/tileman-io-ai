@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { Game, rank } from "./game.js";
 import { veteran } from "./practice.js";
-import { schedule, ids, commitment, digest } from "./schedule.js";
+import { schedule, ids, late, commitment, digest } from "./schedule.js";
 
 const local = (path) => new URL(path, import.meta.url);
 const legacy = {
@@ -69,6 +69,13 @@ export async function loadBots(manifest, stage) {
   }
   if (stage === "challenge")
     bots.set("long", await load("long", manifest.entries.long));
+  if (stage === "late")
+    for (let wave = 1; wave <= late.waves; wave++) {
+      const name = late.id + wave;
+      const entry = manifest.entries[name];
+      if (!entry) throw Error("Not frozen " + name);
+      bots.set(name, entry.missing ? veteran : await load(name, entry));
+    }
   return bots;
 }
 
@@ -83,8 +90,8 @@ async function load(name, entry) {
 
 async function run() {
   const [stage, keyPath] = process.argv.slice(2);
-  if (!["standard", "challenge"].includes(stage))
-    throw Error("Expected standard or challenge");
+  if (!["standard", "challenge", "late"].includes(stage))
+    throw Error("Expected standard, challenge or late");
   const manifest = JSON.parse(readFileSync(local("manifest.json")));
   const key = keyPath ? readFileSync(keyPath, "utf8") : manifest.key;
   if (digest(key) !== commitment) throw Error("Wrong schedule key");

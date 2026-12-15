@@ -13,6 +13,15 @@ export const authors = {
   gemini: "Gemini 4 Hydrogen",
 };
 export const ids = Object.keys(authors);
+// Late entry, added after the December 14 trial. Its entries take over one existing
+// seat in every ranked standard game, so the field, maps and seeds stay identical.
+// It is kept out of ids so the published board order does not change.
+export const late = {
+  id: "dsk",
+  name: "DeepSeek V4.1 Flash 1214",
+  seat: "flash",
+  waves: 2,
+};
 export const formats = ["sprint", "classic", "royale"];
 export const specialties = ["expansion", "combat", "survival"];
 export const commitment =
@@ -49,6 +58,7 @@ export function board(key, format, map) {
 }
 export function* schedule(key, stage) {
   const challenges = stage === "challenge";
+  const lateEntry = stage === "late";
   const groups = challenges
     ? [...formats, "final", "previous"]
     : [...formats, ...specialties];
@@ -60,7 +70,8 @@ export function* schedule(key, stage) {
         : 12;
     for (let map = 0; map < limit; map++) {
       const { seed, cfg, count, order } = board(key, format, map);
-      for (let wave = 1; wave <= (format === "previous" ? 1 : 5); wave++) {
+      const waves = format === "previous" ? 1 : lateEntry ? late.waves : 5;
+      for (let wave = 1; wave <= waves; wave++) {
         for (let offset = 0; offset < order.length; offset++) {
           const lineup = order
             .slice(offset)
@@ -69,6 +80,10 @@ export function* schedule(key, stage) {
           if (challenges && count !== 11) {
             if (!lineup.includes("a63")) continue;
             lineup[lineup.indexOf("a63")] = "long";
+          }
+          if (lateEntry) {
+            if (!lineup.includes(late.seat)) continue;
+            lineup[lineup.indexOf(late.seat)] = late.id;
           }
           yield { format, map, seed, cfg, wave, offset, lineup };
         }

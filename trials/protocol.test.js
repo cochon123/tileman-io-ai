@@ -1,6 +1,6 @@
 ﻿import test from "node:test";
 import assert from "node:assert/strict";
-import { schedule, formats, ids } from "./schedule.js";
+import { schedule, formats, ids, late } from "./schedule.js";
 import { Game, play } from "./game.js";
 import { veteran, spar } from "./practice.js";
 import { analyze } from "./stats.js";
@@ -113,4 +113,23 @@ test("equal-weight score, paired bootstrap, tie splitting and missing-wave exclu
   assert.deepEqual(early.waves, [1, 2]);
   assert.equal(early.paired[0].attempts, 1);
   assert.equal(early.paired[1].attempts, 2);
+});
+
+test("late entry replays exactly the ranked games that held its seat", () => {
+  const lateGames = Array.from(schedule("fixture", "late"));
+  const held = standard.filter(
+    (g) => g.wave <= late.waves && g.lineup.includes(late.seat),
+  );
+  assert.equal(lateGames.length, held.length);
+  lateGames.forEach((g, i) => {
+    assert.ok(!g.lineup.includes(late.seat));
+    assert.deepEqual(
+      g.lineup.map((id) => (id === late.id ? late.seat : id)),
+      held[i].lineup,
+    );
+    const { lineup, ...rest } = g;
+    const { lineup: _, ...same } = held[i];
+    assert.deepEqual(rest, same);
+  });
+  assert.ok(!ids.includes(late.id));
 });
