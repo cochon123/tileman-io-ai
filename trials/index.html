@@ -216,6 +216,11 @@
       <div id="paired" class="grid"></div>
       <p id="difference"></p>
     </section>
+    <section id="late" hidden>
+      <h2>Late entry</h2>
+      <div id="lateCards" class="grid"></div>
+      <p id="lateNote"></p>
+    </section>
     <section>
       <h2>Specialty tests</h2>
       <div id="special" class="scroll"></div>
@@ -239,6 +244,7 @@
       <a href="summary.json">Statistics ↓</a
       ><a href="standard.json">Standard matches ↓</a
       ><a href="challenge.json">Challenger matches ↓</a
+      ><a href="late.json">Late-entry matches ↓</a
       ><a href="manifest.json">Submission receipts ↓</a>
     </footer>
   </main>
@@ -264,8 +270,17 @@
       $("results").hidden = false;
       $("pending").hidden = true;
       $("intro").textContent = data.intro;
+      const late = data.late;
       function standings() {
-        const list = data.scores[$("view").value];
+        const view = $("view").value;
+        const list = data.scores[view].slice();
+        if (late)
+          list.push({
+            ...late.entry,
+            ...late.entry[view],
+            name: late.name + " · late entry",
+          });
+        list.sort((a, b) => b.rate - a.rate);
         table(
           "standard",
           ["Model", "Win rate", "95% interval", ...data.waves.map((w) => "W" + w)],
@@ -297,6 +312,32 @@
         )
         .join("");
       $("difference").textContent = data.difference;
+      if (late) {
+        $("late").hidden = false;
+        $("lateCards").innerHTML = [late.seat, late.entry]
+          .map(
+            (r) =>
+              "<article><small>" +
+              r.name +
+              "</small><strong>" +
+              pct(r.overall.rate) +
+              "</strong><p>" +
+              range(r.overall.ci) +
+              " · 95% interval</p></article>",
+          )
+          .join("");
+        const pts = (v) => (100 * v).toFixed(1);
+        $("lateNote").textContent =
+          late.note +
+          " Difference: " +
+          (late.delta >= 0 ? "+" : "") +
+          pts(late.delta) +
+          " points (95% paired interval " +
+          pts(late.interval[0]) +
+          " to " +
+          pts(late.interval[1]) +
+          ").";
+      }
       table(
         "special",
         ["Model", "Expansion", "Combat", "Survival"],

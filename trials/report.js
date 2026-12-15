@@ -1,6 +1,6 @@
-﻿import { readFileSync, writeFileSync } from "node:fs";
+﻿import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { analyze } from "./stats.js";
+import { analyze, analyzeLate } from "./stats.js";
 import { schedule, digest, commitment } from "./schedule.js";
 import { rank } from "./game.js";
 import { loadBots, simulate } from "./runner.js";
@@ -9,10 +9,12 @@ const read = (n) => JSON.parse(readFileSync(file(n)));
 const manifest = read("manifest");
 assert.equal(digest(manifest.key), commitment);
 const std = read("standard"),
-  challenge = read("challenge");
+  challenge = read("challenge"),
+  late = existsSync(file("late")) ? read("late") : null;
 for (const [stage, records] of [
   ["standard", std],
   ["challenge", challenge],
+  ...(late ? [["late", late]] : []),
 ]) {
   const bots = await loadBots(manifest, stage);
   let i = 0;
@@ -46,6 +48,10 @@ summary.deviations = [
   "The clock server crashed for about 20 minutes (18:45-19:05Z). With the user's approval, sonnet2's final local file, saved before its deadline, was accepted as an exception.",
   "Waves 2-5 launched later than planned because of orchestrator rate limits. haiku2 needed one confirmation message before it would start. Some entrants self-reported brief CPU-thread or latency overruns of guidance limits.",
 ];
+if (late) {
+  summary.late = analyzeLate(std, late, manifest);
+  console.log(summary.late.name, summary.late.entry.overall, summary.late.delta);
+}
 console.table(
   summary.scores.overall.map(({ name, rate, ci }) => ({ name, rate, ci })),
 );

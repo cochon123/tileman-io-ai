@@ -1855,5 +1855,155 @@
     "The four-hour GPT-6.3 Astra challenger was stopped twice by the Codex usage limit. It got about 38 active minutes in total (16:50-17:10Z and 22:00-22:19Z) out of 240 and made 7 receipts. The user chose to score it as is. Its window was extended once to restore lost time, then closed at 00:11Z.",
     "The clock server crashed for about 20 minutes (18:45-19:05Z). With the user's approval, sonnet2's final local file, saved before its deadline, was accepted as an exception.",
     "Waves 2-5 launched later than planned because of orchestrator rate limits. haiku2 needed one confirmation message before it would start. Some entrants self-reported brief CPU-thread or latency overruns of guidance limits."
-  ]
+  ],
+  "late": {
+    "id": "dsk",
+    "name": "DeepSeek V4.1 Flash 1214",
+    "seat": {
+      "id": "flash",
+      "name": "DeepSeek V4.1 Flash",
+      "attempts": 2,
+      "used": [
+        1,
+        2
+      ],
+      "pair": 0.44773478835978836,
+      "sprint": {
+        "rate": 0.1796875,
+        "ci": [
+          0.078125,
+          0.296875
+        ],
+        "waves": [
+          0.125,
+          0.234375,
+          0,
+          0,
+          0
+        ]
+      },
+      "classic": {
+        "rate": 0.07142857142857142,
+        "ci": [
+          0.02678571428571428,
+          0.12499999999999997
+        ],
+        "waves": [
+          0.05357142857142856,
+          0.08928571428571427,
+          0,
+          0,
+          0
+        ]
+      },
+      "royale": {
+        "rate": 0.0125,
+        "ci": [
+          0,
+          0.028124999999999997
+        ],
+        "waves": [
+          0.0125,
+          0.0125,
+          0,
+          0,
+          0
+        ]
+      },
+      "overall": {
+        "rate": 0.08787202380952383,
+        "ci": [
+          0.04642857142857142,
+          0.13482142857142856
+        ],
+        "waves": [
+          0.06369047619047619,
+          0.11205357142857146,
+          0,
+          0,
+          0
+        ]
+      },
+      "expansion": 0.20439209719771945,
+      "combat": 0.06249999999999999,
+      "survival": 0.8712069958147298
+    },
+    "waves": 2,
+    "games": 1008,
+    "entry": {
+      "id": "dsk",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "attempts": 2,
+      "used": [
+        1,
+        2
+      ],
+      "pair": 0.4756531084656084,
+      "sprint": {
+        "rate": 0.1484375,
+        "ci": [
+          0.0625,
+          0.265625
+        ],
+        "waves": [
+          0.1875,
+          0.109375,
+          0,
+          0,
+          0
+        ]
+      },
+      "classic": {
+        "rate": 0.04464285714285714,
+        "ci": [
+          0.008928571428571428,
+          0.08928571428571426
+        ],
+        "waves": [
+          0.03571428571428571,
+          0.05357142857142857,
+          0,
+          0,
+          0
+        ]
+      },
+      "royale": {
+        "rate": 0.021875000000000002,
+        "ci": [
+          0.00625,
+          0.043750000000000004
+        ],
+        "waves": [
+          0.018750000000000003,
+          0.025,
+          0,
+          0,
+          0
+        ]
+      },
+      "overall": {
+        "rate": 0.07165178571428571,
+        "ci": [
+          0.041071428571428564,
+          0.1087797619047619
+        ],
+        "waves": [
+          0.08065476190476191,
+          0.06264880952380952,
+          0,
+          0,
+          0
+        ]
+      },
+      "expansion": 0.1945474007286217,
+      "combat": 0,
+      "survival": 0.9357151425597295
+    },
+    "delta": -0.01622023809523812,
+    "interval": [
+      -0.07708333333333334,
+      0.04940476190476191
+    ],
+    "note": "DeepSeek V4.1 Flash 1214 was added after the trial. Its entries replaced the DeepSeek V4.1 Flash seat in every waves 1-2 standard game, with the same maps, seeds and opponents. Other models' published scores come from the original games."
+  }
 }
