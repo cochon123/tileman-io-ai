@@ -1,0 +1,322 @@
+﻿<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Tileman · Independent trials</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      background: #09101a;
+      color: #eef3f9;
+      width: min(94%, 1050px);
+      font:
+        16px/1.6 system-ui,
+        sans-serif;
+      padding: 28px 0 70px;
+      --hi: #c2f970;
+      --dim: #9bb2c5;
+      --line: #293746;
+    }
+    header,
+    .line {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+      font-weight: 750;
+    }
+    a {
+      color: var(--hi);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    small,
+    header,
+    th {
+      font: 600 13px monospace;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    small {
+      color: var(--hi);
+    }
+    h1 {
+      font-size: clamp(35px, 6vw, 64px);
+      letter-spacing: -0.05em;
+      line-height: 1.05;
+      margin: 12px 0;
+    }
+    h2 {
+      font-size: 26px;
+      letter-spacing: -0.02em;
+      margin: 30px 0 10px;
+    }
+    p {
+      color: var(--dim);
+      max-width: 820px;
+    }
+    section {
+      margin: 34px 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 14px;
+    }
+    article,
+    .scroll {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #111b27;
+      overflow: auto;
+    }
+    article {
+      padding: 20px;
+    }
+    strong {
+      font-size: 29px;
+      display: block;
+    }
+    article p {
+      margin: 6px 0;
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      padding: 12px 16px;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    tr:first-child td {
+      color: var(--hi);
+    }
+    .bar {
+      background: #1d2c3d;
+      border-radius: 4px;
+      width: 120px;
+      height: 8px;
+      display: inline-block;
+      margin-left: 14px;
+      overflow: hidden;
+      text-align: left;
+    }
+    .bar b {
+      display: block;
+      background: #5bd7c8;
+      height: 100%;
+    }
+    select {
+      background: #162635;
+      color: white;
+      border: 1px solid var(--line);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    footer {
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+  </style>
+  <header>
+    <span>■ Tileman &nbsp; / &nbsp; AI lab</span
+    ><a href="protocol.txt">Protocol ↗</a>
+  </header>
+  <section>
+    <small>14 December 2026 &nbsp; / &nbsp; Blind evaluation</small>
+    <h1>Independent trials</h1>
+    <p id="intro">
+      Five fresh attempts for each of ten models. A separate GPT-6.3 Astra agent
+      has four hours to train a challenger. The previous standings carry no
+      weight.
+    </p>
+  </section>
+  <div class="grid">
+    <article>
+      <small>Standard entries</small><strong>28 of 50 × 30 min</strong>
+      <p>
+        Planned: ten models × five waves. Provider usage limits stopped many
+        GPT, DeepSeek and Gemini slots, so the ranking uses waves 1–2.
+      </p>
+    </article>
+    <article>
+      <small>Equal weighting</small><strong>3 formats</strong>
+      <p>
+        Four, seven and ten players. Open boards, islands, lanes and notched
+        edges.
+      </p>
+    </article>
+    <article>
+      <small>Challenger</small><strong>4 h budget · ~38 min used</strong>
+      <p>
+        The Codex usage limit cut the four-hour run short. Same-seat comparison
+        plus direct finals against new and previous bots.
+      </p>
+    </article>
+  </div>
+  <section id="pending">
+    <h2>Evaluation schedule</h2>
+    <p>
+      Schedule disrupted by provider usage limits and a clock restart; remaining waves resume after the Codex quota resets (about 15:00)
+      Mountain time. Final scoring runs after the restored four-hour window closes (about 18:45). Results will
+      appear here after verification.
+    </p>
+    <p>
+      The protocol includes the fingerprint of the hidden schedule key. Both the
+      key and match records will be released after the submission windows close.
+    </p>
+  </section>
+  <main id="results" hidden>
+    <section>
+      <div class="line">
+        <h2>30-minute standings</h2>
+        <select id="view" aria-label="Standings">
+          <option value="overall">Equal-weight win rate</option>
+          <option value="sprint">Sprint · 4</option>
+          <option value="classic">Classic · 7</option>
+          <option value="royale">Royale · 10</option>
+        </select>
+      </div>
+      <div class="scroll" id="standard"></div>
+      <p>
+        Intervals resample both attempt waves and maps, keeping seat rotations
+        together. The wave columns show each attempt separately; “—” marks a
+        missing attempt, which is left out of the model's average.
+      </p>
+    </section>
+    <section>
+      <h2>Four hours versus 30 minutes</h2>
+      <div id="paired" class="grid"></div>
+      <p id="difference"></p>
+    </section>
+    <section>
+      <h2>Specialty tests</h2>
+      <div id="special" class="scroll"></div>
+      <p>
+        Expansion is average peak playable territory. Combat counts cuts per
+        game. Survival is the average fraction of the time limit lived. These
+        tests are separate from the standings.
+      </p>
+    </section>
+    <section>
+      <h2>Direct finals</h2>
+      <p>
+        Eleven players per game. The new entries face the challenger on varied
+        terrain. The earlier bots play on open boards, as in their original
+        competition.
+      </p>
+      <div id="final" class="scroll"></div>
+    </section>
+    <section id="limits"></section>
+    <footer>
+      <a href="summary.json">Statistics ↓</a
+      ><a href="standard.json">Standard matches ↓</a
+      ><a href="challenge.json">Challenger matches ↓</a
+      ><a href="manifest.json">Submission receipts ↓</a>
+    </footer>
+  </main>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const pct = (v) => (100 * v).toFixed(1) + "%";
+    const range = (q) => q.map(pct).join(" – ");
+    function table(id, heads, rows) {
+      const row = (cells, tag) =>
+        "<tr>" +
+        cells.map((x) => "<" + tag + ">" + x + "</" + tag + ">").join("") +
+        "</tr>";
+      $(id).innerHTML =
+        "<table><thead>" +
+        row(heads, "th") +
+        "</thead><tbody>" +
+        rows.map((v) => row(v, "td")).join("") +
+        "</tbody></table>";
+    }
+    const response = await fetch("summary.json", { cache: "no-store" });
+    if (response.ok) {
+      const data = await response.json();
+      $("results").hidden = false;
+      $("pending").hidden = true;
+      $("intro").textContent = data.intro;
+      function standings() {
+        const list = data.scores[$("view").value];
+        table(
+          "standard",
+          ["Model", "Win rate", "95% interval", ...data.waves.map((w) => "W" + w)],
+          list.map((r) => [
+            r.name,
+            pct(r.rate) +
+              '<i class="bar"><b style="width:' +
+              pct(r.rate) +
+              '"></b></i>',
+            range(r.ci),
+            ...data.waves.map((w) =>
+              r.used.includes(w) ? pct(r.waves[w - 1]) : "—",
+            ),
+          ]),
+        );
+      }
+      $("view").onchange = standings;
+      standings();
+      $("paired").innerHTML = data.paired
+        .map(
+          (r) =>
+            "<article><small>" +
+            r.name +
+            "</small><strong>" +
+            pct(r.rate) +
+            "</strong><p>" +
+            range(r.ci) +
+            " · 95% interval</p></article>",
+        )
+        .join("");
+      $("difference").textContent = data.difference;
+      table(
+        "special",
+        ["Model", "Expansion", "Combat", "Survival"],
+        data.special.map((r) => [
+          r.name,
+          pct(r.expansion),
+          r.combat.toFixed(3),
+          pct(r.survival),
+        ]),
+      );
+      table(
+        "final",
+        ["Model", "vs new field", "vs original field"],
+        data.finals.map((r) => [r.name, pct(r.final), pct(r.previous)]),
+      );
+      $("limits").innerHTML =
+        "<h2>Deviations and limitations</h2>" +
+        [...(data.deviations ?? []), data.limits]
+          .map((t) => "<p>" + t.replace(/</g, "&lt;") + "</p>")
+          .join("");
+    }
+  </script>
+</html>
