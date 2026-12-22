@@ -217,9 +217,8 @@
       <p id="difference"></p>
     </section>
     <section id="late" hidden>
-      <h2>Late entry</h2>
-      <div id="lateCards" class="grid"></div>
-      <p id="lateNote"></p>
+      <h2>Late entries</h2>
+      <div id="lateCards"></div>
     </section>
     <section>
       <h2>Specialty tests</h2>
@@ -270,11 +269,11 @@
       $("results").hidden = false;
       $("pending").hidden = true;
       $("intro").textContent = data.intro;
-      const late = data.late;
+      const lateList = [data.late ?? []].flat();
       function standings() {
         const view = $("view").value;
         const list = data.scores[view].slice();
-        if (late)
+        for (const late of lateList)
           list.push({
             ...late.entry,
             ...late.entry[view],
@@ -312,31 +311,35 @@
         )
         .join("");
       $("difference").textContent = data.difference;
-      if (late) {
+      if (lateList.length) {
         $("late").hidden = false;
-        $("lateCards").innerHTML = [late.seat, late.entry]
+        const pts = (v) => (v >= 0 ? "+" : "") + (100 * v).toFixed(1);
+        const card = (r) =>
+          "<article><small>" +
+          r.name +
+          "</small><strong>" +
+          pct(r.overall.rate) +
+          "</strong><p>" +
+          range(r.overall.ci) +
+          " · 95% interval</p></article>";
+        $("lateCards").innerHTML = lateList
           .map(
-            (r) =>
-              "<article><small>" +
-              r.name +
-              "</small><strong>" +
-              pct(r.overall.rate) +
-              "</strong><p>" +
-              range(r.overall.ci) +
-              " · 95% interval</p></article>",
+            (late) =>
+              '<div class="grid">' +
+              card(late.seat) +
+              card(late.entry) +
+              "</div><p>" +
+              (late.note +
+                " Difference: " +
+                pts(late.delta) +
+                " points (95% paired interval " +
+                pts(late.interval[0]) +
+                " to " +
+                pts(late.interval[1]) +
+                ").").replace(/</g, "&lt;") +
+              "</p>",
           )
           .join("");
-        const pts = (v) => (100 * v).toFixed(1);
-        $("lateNote").textContent =
-          late.note +
-          " Difference: " +
-          (late.delta >= 0 ? "+" : "") +
-          pts(late.delta) +
-          " points (95% paired interval " +
-          pts(late.interval[0]) +
-          " to " +
-          pts(late.interval[1]) +
-          ").";
       }
       table(
         "special",

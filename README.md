@@ -11,7 +11,7 @@ spectator runs in the browser.
 
 Run `npm run dev` and open <http://127.0.0.1:4173/arena/index.html> to launch a live battle, compare tournament results or replay a scored match. This benchmark needs only Node.js. See [the competition guide](arena/README.md) to enter a bot or rerun the tournament.
 
-**Independent trials (14 December 2026):** blind, timed 30-minute attempts per model plus a four-hour trained GPT-6.3 Astra challenger and a late DeepSeek V4.1 Flash 1214 entry. See [trials/README.md](trials/README.md) for the results, the deviations caused by provider usage limits, and how to replay every match.
+**Independent trials (14 December 2026):** blind, timed 30-minute attempts per model plus a four-hour trained GPT-6.3 Astra challenger and late entries for DeepSeek V4.1 Flash 1214, Claude Opus 5.6 and Claude Sonnet 5.6. See [trials/README.md](trials/README.md) for the results, the deviations caused by provider usage limits, and how to replay every match.
 
 ## Showcase
 

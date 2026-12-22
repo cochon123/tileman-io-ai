@@ -1,5 +1,5 @@
 ﻿import { random, rank } from "./game.js";
-import { authors, ids, late, formats, specialties } from "./schedule.js";
+import { authors, ids, lateEntries, formats, specialties } from "./schedule.js";
 
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const table = (n) => Array.from({ length: n }, () => Array(5).fill(0));
@@ -14,7 +14,7 @@ const longName = "GPT-6.3 Astra · 4 h";
 export function aggregate(matches, manifest) {
   const scores = {},
     pairs = {};
-  for (const id of [...ids, "long", late.id]) {
+  for (const id of [...ids, "long", ...lateEntries.map((e) => e.id)]) {
     scores[id] = make();
     pairs[id] = make();
   }
@@ -205,7 +205,8 @@ export function analyze(
 
 // Late entry: its games are the ranked standard games with its seat swapped in, so each
 // bootstrap draw uses the same maps and waves for both and the difference is paired.
-export function analyzeLate(standard, lateMatches, manifest, draws = 5000) {
+export function analyzeLate(standard, allLate, manifest, late, draws = 5000) {
+  const lateMatches = allLate.filter((g) => g.lineup.includes(late.id));
   const waveSet = Array.from({ length: late.waves }, (_, i) => i);
   const present = (id) => {
     const w = waveSet.filter((i) => !manifest.entries[id + (i + 1)]?.missing);
