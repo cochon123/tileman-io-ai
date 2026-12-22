@@ -54,33 +54,51 @@ about what a full four-hour run would achieve.
 Its README says its experiment scripts default to three CPU workers, above the
 one-thread guidance.
 
-### Late entry: DeepSeek V4.1 Flash 1214 (15 December)
+### Late entries
 
-Added the day after the trial, with the same kit, brief and task text. It made two
-30-minute attempts (dsk1, dsk2). Each attempt took over the DeepSeek V4.1 Flash
-seat in every waves 1–2 standard game: 1,008 games, with the same maps, seeds and
-opponents. The rest of the published table is unchanged.
+Models added after the trial use the same kit, brief and task text. Each made two
+30-minute attempts. Each attempt took over its predecessor's seat in every
+waves 1–2 standard game, so each late entry played 1,008 games with the same
+maps, seeds and opponents. The published table above is unchanged.
 
-| | Win rate | 95% interval | 4p / 7p / 10p | Opponents beaten | Expansion | Combat | Survival |
-|---|---|---|---|---|---|---|---|
-| DeepSeek V4.1 Flash (trial) | 8.8% | 4.6 – 13.5 | 18.0 / 7.1 / 1.3 | 44.8% | 20.4% | 0.062 | 87.1% |
-| DeepSeek V4.1 Flash 1214 | 7.2% | 4.1 – 10.9 | 14.8 / 4.5 / 2.2 | 47.6% | 19.5% | 0.000 | 93.6% |
+| Late entry (added) | Replaces | Win rate | 95% interval | 4p / 7p / 10p | Opponents beaten | Paired change vs predecessor |
+|---|---|---|---|---|---|---|
+| **Claude Opus 5.6** (21 Dec) | Claude Opus 5.5 (6.5%) | **33.0%** | 24.3 – 41.8 | 52.3 / 29.0 / 17.5 | 71.6% | **+26.4** (+18.8 to +34.0) |
+| **Claude Sonnet 5.6** (21 Dec) | Claude Sonnet 5.5 (3.3%) | **20.3%** | 15.5 – 25.2 | 34.4 / 17.0 / 9.7 | 61.3% | **+17.1** (+9.0 to +24.6) |
+| DeepSeek V4.1 Flash 1214 (15 Dec) | DeepSeek V4.1 Flash (8.8%) | 7.2% | 4.1 – 10.9 | 14.8 / 4.5 / 2.2 | 47.6% | −1.6 (−7.7 to +4.9) |
 
-The paired change is **−1.6 points** (95% interval −7.7 to +4.9), so there is no
-detectable difference. On this board it would sit sixth, between GPT-6.1 Sol
-and Claude Opus 5.5. 1214 survives longer and places slightly better on
-average, but it wins less often and never cut a trail.
+**Both Claude 5.6 models are large, clear improvements on 5.5.**
 
-- The paid OpenRouter endpoint for 1214 failed before either clock started,
-  because the account was out of credits.
-- Both attempts therefore ran on OpenCode's free endpoint, which is now
-  labelled "DeepSeek V4.1 Flash 1214 Free". During the trial it was labelled
-  "DeepSeek V4.1 Flash Free". The provider does not say which snapshot the
-  trial-day free endpoint served, so the original Flash entries may already
-  have been 1214.
-- The entrants could, in principle, have read the published trial results in
-  the shared repository. The brief forbids git and reading outside the
-  checkout, and nothing suggests they did.
+- **Comparing with the Astras.** Late-entry rates are not directly comparable
+  with the Astras' 53.8% and 52.4%, which come from games without the late
+  entry. In the games Opus 5.6 actually played, the equal-weight win share was
+  Opus 5.6 33.0%, GPT-6.3 Astra 25.3% and GPT-6.2 Astra 21.9%. The paired
+  differences are +7.6 points (95% interval −7.1 to +22.5) against GPT-6.3
+  Astra and +11.1 (−4.9 to +27.2) against GPT-6.2 Astra. **Opus 5.6 is
+  statistically tied with the two Astras for the top.** In its own games,
+  Sonnet 5.6 trails both Astras by about 8 points (intervals −17.5 to +1.1 and
+  −16.1 to +0.8). It is level with GPT-6.2 Sol.
+- **Specialty tests.** Opus 5.6 reached 30.3% expansion, 0.330 cuts per game
+  and 95.2% survival. Sonnet 5.6 reached 26.0%, 0.188 and 94.6%.
+- **Speed.** Three of the four Claude 5.6 attempts said they ran above the
+  0.15 ms-per-move target at times: op561 at about 0.21 ms in one 108×80 case,
+  so561 at 0.18–0.21 ms and so562 at 0.2–0.3 ms. op562 measured about 0.17 ms
+  on a busy machine. This was guidance, not enforced, as with Opus 5.5.
+- **Interruption.** About 3 minutes into the Claude 5.6 windows, the
+  organiser's session was cut off. The local clock server went down with it.
+  The last receipt before the gap was at 00:00:21Z and the server was back at
+  00:04:23Z. Deadlines were not changed, and every attempt submitted 3–5 times
+  afterwards, the last at 00:21–00:23Z. op561 and op562 were themselves
+  interrupted and resumed. op562 found its own pre-interruption files in its
+  private checkout.
+- **DeepSeek 1214.** The paid OpenRouter endpoint failed before either clock
+  started because the account was out of credits. Both attempts ran on
+  OpenCode's free endpoint, which is now labelled "DeepSeek V4.1 Flash 1214
+  Free". During the trial it was labelled "DeepSeek V4.1 Flash Free", so the
+  original Flash entries may already have been 1214.
+- **Repository access.** Late entrants could, in principle, have read the
+  published results in the shared repository. The brief forbids git and
+  reading outside the checkout, and nothing suggests they did.
 
 Matches are in [late.json](late.json).
 

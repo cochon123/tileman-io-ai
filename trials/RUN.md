@@ -46,3 +46,12 @@ Waves now run per provider. Claude and DeepSeek slots run whenever the wave fire
 - The clock server was restarted with slots dsk1 and dsk2. Both worktrees came from kit commit c755215, with the original task text and the ID substituted.
 - dsk1 ran 15:44:59Z to 16:14:59Z (5 receipts, last at 16:10:35Z). dsk2 ran 15:45:00Z to 16:15:00Z (6 receipts, last at 16:00:57Z). Both were frozen after their deadlines. The scan found nothing prohibited, syntax checked out and validation passed 4/4.
 - Fix: trials/.gitattributes began with a UTF-8 BOM, which stopped the entries/*.js -text rule from applying. Fresh checkouts converted 19 committed entries to CRLF and broke their hashes. Removed the BOM.
+
+## Late entries: Claude Opus 5.6 and Claude Sonnet 5.6 (21 December)
+
+- The user asked to add Opus 5.6 and Sonnet 5.6. Both used claudeAgent at effort high, matching the Claude 5.5 entrants. Slots op561, op562, so561 and so562 used kit commit c755215, with the original task text and the ID substituted.
+- Clocks started at 23:57:39Z to 23:57:45Z; deadlines were 00:27:39Z to 00:27:45Z.
+- At about 00:00–00:04Z the organiser session was interrupted and the clock server stopped with it. It was restarted at 00:04:23Z; receipts were on disk and deadlines did not change. The last receipt before the gap was op561 at 00:00:21Z. so562 received an organiser notice. The other three could not be messaged, because they were busy in their own subagents, but they resubmitted normally.
+- Final receipts: op561 4 receipts (last 00:22:48Z); op562 4 (00:22:25Z); so561 3 (00:21:29Z); so562 5 (00:22:01Z). All were frozen after their deadlines. The scan found only the word "window" in comments. Module-level state is limited to read-only config tables. Syntax checked out, validation passed 4/4 and there were no duplicate hashes.
+- Dry run before scoring: with copies of opus1/2 and sonnet1/2 in the new seats, the late stage reproduced the published Opus 5.5 and Sonnet 5.5 rates exactly (6.533%, 3.266%). DeepSeek 1214's 1,008 records were byte-identical after the refactor.
+- Self-reported speed overruns: op561 (0.21 ms, one case), so561 (0.18–0.21 ms), so562 (0.2–0.3 ms) and op562 (0.17 ms on a busy machine). Disclosed; not disqualifying.

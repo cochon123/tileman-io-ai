@@ -1,7 +1,7 @@
 ﻿// Freeze accepted bytes outside the competition worktrees. Never execute a submission here.
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, basename } from "node:path";
-import { ids, late, digest, commitment } from "./schedule.js";
+import { ids, lateSlots, digest, commitment } from "./schedule.js";
 const [base, stage] = process.argv.slice(2);
 if (!base || !["standard", "challenge", "late"].includes(stage))
   throw Error("Expected path to batch and standard, challenge or late");
@@ -23,7 +23,7 @@ const slots =
   stage === "challenge"
     ? ["long"]
     : stage === "late"
-      ? Array.from({ length: late.waves }, (_, i) => late.id + (i + 1))
+      ? lateSlots
       : Array.from({ length: 5 }, (_, i) => ids.map((x) => x + (i + 1))).flat();
 for (const id of slots) {
   const file = join(src, id + ".json");

@@ -13,15 +13,18 @@ export const authors = {
   gemini: "Gemini 4 Hydrogen",
 };
 export const ids = Object.keys(authors);
-// Late entry, added after the December 14 trial. Its entries take over one existing
+// Late entries, added after the December 14 trial. Each one takes over one existing
 // seat in every ranked standard game, so the field, maps and seeds stay identical.
-// It is kept out of ids so the published board order does not change.
-export const late = {
-  id: "dsk",
-  name: "DeepSeek V4.1 Flash 1214",
-  seat: "flash",
-  waves: 2,
-};
+// They are kept out of ids so the published board order does not change. Append only:
+// late.json lists each entry's games in this order.
+export const lateEntries = [
+  { id: "dsk", name: "DeepSeek V4.1 Flash 1214", seat: "flash", waves: 2 },
+  { id: "op56", name: "Claude Opus 5.6", seat: "opus", waves: 2 },
+  { id: "so56", name: "Claude Sonnet 5.6", seat: "sonnet", waves: 2 },
+];
+export const lateSlots = lateEntries.flatMap(({ id, waves }) =>
+  Array.from({ length: waves }, (_, i) => id + (i + 1)),
+);
 export const formats = ["sprint", "classic", "royale"];
 export const specialties = ["expansion", "combat", "survival"];
 export const commitment =
@@ -57,8 +60,17 @@ export function board(key, format, map) {
   return { seed, format, map, cfg, count, order };
 }
 export function* schedule(key, stage) {
+  if (stage === "late") {
+    for (const { id, seat, waves } of lateEntries)
+      for (const g of schedule(key, "standard")) {
+        if (g.wave > waves || !g.lineup.includes(seat)) continue;
+        const lineup = g.lineup.slice();
+        lineup[lineup.indexOf(seat)] = id;
+        yield { ...g, lineup };
+      }
+    return;
+  }
   const challenges = stage === "challenge";
-  const lateEntry = stage === "late";
   const groups = challenges
     ? [...formats, "final", "previous"]
     : [...formats, ...specialties];
@@ -70,8 +82,7 @@ export function* schedule(key, stage) {
         : 12;
     for (let map = 0; map < limit; map++) {
       const { seed, cfg, count, order } = board(key, format, map);
-      const waves = format === "previous" ? 1 : lateEntry ? late.waves : 5;
-      for (let wave = 1; wave <= waves; wave++) {
+      for (let wave = 1; wave <= (format === "previous" ? 1 : 5); wave++) {
         for (let offset = 0; offset < order.length; offset++) {
           const lineup = order
             .slice(offset)
@@ -80,10 +91,6 @@ export function* schedule(key, stage) {
           if (challenges && count !== 11) {
             if (!lineup.includes("a63")) continue;
             lineup[lineup.indexOf("a63")] = "long";
-          }
-          if (lateEntry) {
-            if (!lineup.includes(late.seat)) continue;
-            lineup[lineup.indexOf(late.seat)] = late.id;
           }
           yield { format, map, seed, cfg, wave, offset, lineup };
         }

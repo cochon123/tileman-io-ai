@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { Game, rank } from "./game.js";
 import { veteran } from "./practice.js";
-import { schedule, ids, late, commitment, digest } from "./schedule.js";
+import { schedule, ids, lateSlots, commitment, digest } from "./schedule.js";
 
 const local = (path) => new URL(path, import.meta.url);
 const legacy = {
@@ -70,8 +70,7 @@ export async function loadBots(manifest, stage) {
   if (stage === "challenge")
     bots.set("long", await load("long", manifest.entries.long));
   if (stage === "late")
-    for (let wave = 1; wave <= late.waves; wave++) {
-      const name = late.id + wave;
+    for (const name of lateSlots) {
       const entry = manifest.entries[name];
       if (!entry) throw Error("Not frozen " + name);
       bots.set(name, entry.missing ? veteran : await load(name, entry));

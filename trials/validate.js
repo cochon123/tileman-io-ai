@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { loadBots } from "./runner.js";
 import { play } from "./game.js";
 import { spar, veteran } from "./practice.js";
-import { late } from "./schedule.js";
+import { lateSlots } from "./schedule.js";
 const manifest = JSON.parse(
   readFileSync(new URL("manifest.json", import.meta.url)),
 );
@@ -15,7 +15,7 @@ const diagnose = [];
 for (const [slot, policy] of library) {
   if (
     (stage === "challenge" && slot !== "long") ||
-    (stage === "late" && !slot.startsWith(late.id)) ||
+    (stage === "late" && !lateSlots.includes(slot)) ||
     manifest.entries[slot]?.missing
   )
     continue;

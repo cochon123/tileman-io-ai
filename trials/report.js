@@ -1,7 +1,7 @@
 ﻿import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { analyze, analyzeLate } from "./stats.js";
-import { schedule, digest, commitment } from "./schedule.js";
+import { schedule, lateEntries, digest, commitment } from "./schedule.js";
 import { rank } from "./game.js";
 import { loadBots, simulate } from "./runner.js";
 const file = (n) => new URL(n + ".json", import.meta.url);
@@ -49,8 +49,8 @@ summary.deviations = [
   "Waves 2-5 launched later than planned because of orchestrator rate limits. haiku2 needed one confirmation message before it would start. Some entrants self-reported brief CPU-thread or latency overruns of guidance limits.",
 ];
 if (late) {
-  summary.late = analyzeLate(std, late, manifest);
-  console.log(summary.late.name, summary.late.entry.overall, summary.late.delta);
+  summary.late = lateEntries.map((entry) => analyzeLate(std, late, manifest, entry));
+  for (const l of summary.late) console.log(l.name, l.entry.overall, l.delta);
 }
 console.table(
   summary.scores.overall.map(({ name, rate, ci }) => ({ name, rate, ci })),
