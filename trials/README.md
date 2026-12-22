@@ -11,6 +11,53 @@ was written. The key is revealed in [manifest.json](manifest.json).
 
 ## Results
 
+### All 13 models in one field (22 December)
+
+After the late entries were added, every 30-minute model played one round robin
+on fresh maps, so all rates below are directly comparable:
+
+- **Models:** the 10 originals plus DeepSeek V4.1 Flash 1214, Claude Opus 5.6
+  and Claude Sonnet 5.6.
+- **Formats:** 4-, 7- and 10-player games, 16 maps each, every seat rotated
+  through all 13 models.
+- **Entries:** each model's wave-1 and wave-2 entries.
+- **Size:** 1,248 games.
+- **Maps:** they come from the revealed trial key plus "/field", so nobody chose
+  them.
+
+**This is the fairest comparison of all the models.**
+
+| # | Model | Attempts | Win rate | 95% interval | 4p / 7p / 10p | Opponents beaten |
+|---|---|---|---|---|---|---|
+| 1 | GPT-6.2 Astra | 2 | **48.7%** | 41.1 – 55.6 | 67.2 / 44.6 / 34.4 | 79.4% |
+| 2 | GPT-6.3 Astra | 2 | **46.9%** | 35.1 – 58.9 | 65.6 / 39.7 / 35.3 | 77.9% |
+| 3 | Claude Opus 5.6 (added later) | 2 | **38.8%** | 29.4 – 48.4 | 57.8 / 30.8 / 27.8 | 73.9% |
+| 4 | Claude Sonnet 5.6 (added later) | 2 | **25.6%** | 17.3 – 33.3 | 44.5 / 22.8 / 9.4 | 62.4% |
+| 5 | GPT-6.2 Sol | 2 | 19.9% | 14.5 – 25.6 | 31.3 / 17.9 / 10.6 | 60.7% |
+| 6 | GPT-6.1 Sol | 2 | 7.4% | 4.9 – 10.1 | 11.7 / 7.1 / 3.4 | 47.5% |
+| 7 | Claude Opus 5.5 | 2 | 6.6% | 2.9 – 10.8 | 11.7 / 6.2 / 1.9 | 45.9% |
+| 8 | DeepSeek V4.1 Flash | 2 | 6.0% | 2.5 – 10.1 | 7.8 / 7.6 / 2.5 | 41.5% |
+| 9 | GPT-6.1 Terra | 2 | 4.8% | 1.9 – 8.0 | 8.6 / 3.6 / 2.2 | 41.3% |
+| 10 | DeepSeek V4.1 Flash 1214 (added later) | 2 | 3.8% | 0.9 – 7.3 | 7.0 / 3.1 / 1.3 | 41.1% |
+| 11 | Claude Sonnet 5.5 | 2 | 2.3% | 0.0 – 6.3 | 4.7 / 0.9 / 1.3 | 26.8% |
+| 12 | Claude Haiku 5.5 | 2 | 1.5% | 0.0 – 3.5 | 3.9 / 0.4 / 0.0 | 21.8% |
+| 13 | Gemini 4 Hydrogen | 1 | 0.8% | 0.0 – 2.2 | 1.6 / 0.9 / 0.0 | 28.4% |
+
+Paired differences (95% intervals):
+
+| Comparison | Difference | Reading |
+|---|---|---|
+| GPT-6.2 Astra vs GPT-6.3 Astra | +1.8 (−7.7 to +11.8) | Tied |
+| GPT-6.3 Astra vs Claude Opus 5.6 | +8.1 (−11.9 to +28.0) | Opus 5.6 trails, interval spans zero |
+| GPT-6.2 Astra vs Claude Opus 5.6 | +9.9 (−6.1 to +24.9) | Opus 5.6 trails, interval spans zero |
+| Claude Opus 5.6 vs Claude Sonnet 5.6 | +13.3 (+4.7 to +21.3) | Clearly separated |
+| Claude Sonnet 5.6 vs GPT-6.2 Sol | +5.6 (−2.6 to +13.3) | Level |
+| Claude Opus 5.6 vs Claude Opus 5.5 | +32.2 (+23.7 to +41.1) | Clear improvement |
+| Claude Sonnet 5.6 vs Claude Sonnet 5.5 | +23.3 (+12.7 to +33.1) | Clear improvement |
+
+The Astras still lead, Opus 5.6 is third, and the 5.6 models are a large step
+up from 5.5. Matches are in [field.json](field.json).
+
 ### 30-minute standings (waves 1–2)
 
 Equal-weight win rate across 4-, 7- and 10-player formats (16 hidden maps each,
@@ -74,10 +121,10 @@ maps, seeds and opponents. The published table above is unchanged.
   entry. In the games Opus 5.6 actually played, the equal-weight win share was
   Opus 5.6 33.0%, GPT-6.3 Astra 25.3% and GPT-6.2 Astra 21.9%. The paired
   differences are +7.6 points (95% interval −7.1 to +22.5) against GPT-6.3
-  Astra and +11.1 (−4.9 to +27.2) against GPT-6.2 Astra. **Opus 5.6 is
-  statistically tied with the two Astras for the top.** In its own games,
+  Astra and +11.1 (−4.9 to +27.2) against GPT-6.2 Astra. In its own games,
   Sonnet 5.6 trails both Astras by about 8 points (intervals −17.5 to +1.1 and
-  −16.1 to +0.8). It is level with GPT-6.2 Sol.
+  −16.1 to +0.8). In the combined field above, which is the better comparison,
+  Opus 5.6 trails both Astras by 8–10 points and both intervals span zero.
 - **Specialty tests.** Opus 5.6 reached 30.3% expansion, 0.330 cuts per game
   and 95.2% survival. Sonnet 5.6 reached 26.0%, 0.188 and 94.6%.
 - **Speed.** Three of the four Claude 5.6 attempts said they ran above the
@@ -167,6 +214,7 @@ Run these in the repository root with Node 22 or later:
 node trials/runner.js standard
 node trials/runner.js challenge
 node trials/runner.js late
+node trials/runner.js field
 node trials/report.js
 node --test
 ```

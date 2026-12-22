@@ -1,6 +1,12 @@
 ﻿import test from "node:test";
 import assert from "node:assert/strict";
-import { schedule, formats, ids, lateEntries } from "./schedule.js";
+import {
+  schedule,
+  formats,
+  ids,
+  lateEntries,
+  fieldIds,
+} from "./schedule.js";
 import { Game, play } from "./game.js";
 import { veteran, spar } from "./practice.js";
 import { analyze } from "./stats.js";
@@ -137,4 +143,20 @@ test("each late entry replays exactly the ranked games that held its seat", () =
     assert.ok(!ids.includes(late.id));
   }
   assert.equal(start, all.length);
+});
+
+test("combined field gives every model the same seats and game count", () => {
+  const field = Array.from(schedule("fixture/field", "field"));
+  assert.equal(field.length, formats.length * 16 * 2 * fieldIds.length);
+  const seen = Object.fromEntries(fieldIds.map((id) => [id, 0]));
+  for (const g of field) {
+    assert.equal(new Set(g.lineup).size, g.lineup.length);
+    for (const id of g.lineup) seen[id]++;
+  }
+  assert.equal(new Set(Object.values(seen)).size, 1);
+  for (let i = 0; i < field.length; i += fieldIds.length) {
+    const block = field.slice(i, i + fieldIds.length);
+    for (let j = 0; j < block[0].lineup.length; j++)
+      assert.equal(new Set(block.map((g) => g.lineup[j])).size, fieldIds.length);
+  }
 });
