@@ -194,9 +194,15 @@
     </p>
   </section>
   <main id="results" hidden>
+    <section id="field" hidden>
+      <h2>All 13 models in one field</h2>
+      <p id="fieldNote"></p>
+      <div class="scroll" id="fieldTable"></div>
+      <p id="fieldPairs"></p>
+    </section>
     <section>
       <div class="line">
-        <h2>30-minute standings</h2>
+        <h2>Original trial standings</h2>
         <select id="view" aria-label="Standings">
           <option value="overall">Equal-weight win rate</option>
           <option value="sprint">Sprint · 4</option>
@@ -244,6 +250,7 @@
       ><a href="standard.json">Standard matches ↓</a
       ><a href="challenge.json">Challenger matches ↓</a
       ><a href="late.json">Late-entry matches ↓</a
+      ><a href="field.json">Combined-field matches ↓</a
       ><a href="manifest.json">Submission receipts ↓</a>
     </footer>
   </main>
@@ -270,6 +277,56 @@
       $("pending").hidden = true;
       $("intro").textContent = data.intro;
       const lateList = [data.late ?? []].flat();
+      if (data.field) {
+        const F = data.field;
+        $("field").hidden = false;
+        $("fieldNote").textContent =
+          F.note +
+          " " +
+          F.games +
+          " games. This is the fairest comparison across all models, including those added after the trial.";
+        table(
+          "fieldTable",
+          ["Model", "Win rate", "95% interval", "4p", "7p", "10p", "W1", "W2"],
+          F.rows.map((r) => [
+            r.name + (r.late ? " · added later" : ""),
+            pct(r.rate) +
+              '<i class="bar"><b style="width:' +
+              pct(r.rate) +
+              '"></b></i>',
+            range(r.ci),
+            pct(r.sprint),
+            pct(r.classic),
+            pct(r.royale),
+            ...[1, 2].map((w) => (r.used.includes(w) ? pct(r.waves[w - 1]) : "—")),
+          ]),
+        );
+        const d = F.pairedDifferences,
+          [a, b, c] = F.rows;
+        const pts = (x) => (x >= 0 ? "+" : "") + (100 * x).toFixed(1);
+        $("fieldPairs").textContent =
+          "Paired differences (95% interval): " +
+          [
+            [a, b],
+            [a, c],
+            [b, c],
+          ]
+            .map(
+              ([x, y]) =>
+                x.name +
+                " vs " +
+                y.name +
+                " " +
+                pts(d[x.id][y.id].delta) +
+                " (" +
+                pts(d[x.id][y.id].ci[0]) +
+                " to " +
+                pts(d[x.id][y.id].ci[1]) +
+                ")",
+            )
+            .join("; ") +
+          ".";
+      }
       function standings() {
         const view = $("view").value;
         const list = data.scores[view].slice();

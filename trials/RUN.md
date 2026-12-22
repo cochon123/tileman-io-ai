@@ -55,3 +55,8 @@ Waves now run per provider. Claude and DeepSeek slots run whenever the wave fire
 - Final receipts: op561 4 receipts (last 00:22:48Z); op562 4 (00:22:25Z); so561 3 (00:21:29Z); so562 5 (00:22:01Z). All were frozen after their deadlines. The scan found only the word "window" in comments. Module-level state is limited to read-only config tables. Syntax checked out, validation passed 4/4 and there were no duplicate hashes.
 - Dry run before scoring: with copies of opus1/2 and sonnet1/2 in the new seats, the late stage reproduced the published Opus 5.5 and Sonnet 5.5 rates exactly (6.533%, 3.266%). DeepSeek 1214's 1,008 records were byte-identical after the refactor.
 - Self-reported speed overruns: op561 (0.21 ms, one case), so561 (0.18–0.21 ms), so562 (0.2–0.3 ms) and op562 (0.17 ms on a busy machine). Disclosed; not disqualifying.
+
+## Combined field (22 December)
+
+- The user asked for a proper like-for-like comparison including the late entries. Ran stage field: 13 models, 1,248 games, key = revealed key + "/field". No new entries were needed.
+- Result: GPT-6.2 Astra 48.7%, GPT-6.3 Astra 46.9%, Claude Opus 5.6 38.8%, Claude Sonnet 5.6 25.6%, GPT-6.2 Sol 19.9%, then the rest at 0.8–7.4%. Opus 5.6 trails the Astras by 8–10 points, and both intervals span zero. This corrects the earlier reading from the seat-swap games, where Opus 5.6 led the Astras in its own games.

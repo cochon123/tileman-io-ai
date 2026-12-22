@@ -1,7 +1,13 @@
 ﻿import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { analyze, analyzeLate } from "./stats.js";
-import { schedule, lateEntries, digest, commitment } from "./schedule.js";
+import { analyze, analyzeLate, analyzeField } from "./stats.js";
+import {
+  schedule,
+  lateEntries,
+  stageKey,
+  digest,
+  commitment,
+} from "./schedule.js";
 import { rank } from "./game.js";
 import { loadBots, simulate } from "./runner.js";
 const file = (n) => new URL(n + ".json", import.meta.url);
@@ -10,15 +16,17 @@ const manifest = read("manifest");
 assert.equal(digest(manifest.key), commitment);
 const std = read("standard"),
   challenge = read("challenge"),
-  late = existsSync(file("late")) ? read("late") : null;
+  late = existsSync(file("late")) ? read("late") : null,
+  field = existsSync(file("field")) ? read("field") : null;
 for (const [stage, records] of [
   ["standard", std],
   ["challenge", challenge],
   ...(late ? [["late", late]] : []),
+  ...(field ? [["field", field]] : []),
 ]) {
   const bots = await loadBots(manifest, stage);
   let i = 0;
-  for (const job of schedule(manifest.key, stage)) {
+  for (const job of schedule(stageKey(manifest.key, stage), stage)) {
     const { playable, result, ...actual } = records[i];
     assert.deepEqual(actual, job);
     assert.equal(result.length, job.lineup.length);
@@ -51,6 +59,10 @@ summary.deviations = [
 if (late) {
   summary.late = lateEntries.map((entry) => analyzeLate(std, late, manifest, entry));
   for (const l of summary.late) console.log(l.name, l.entry.overall, l.delta);
+}
+if (field) {
+  summary.field = analyzeField(field, manifest);
+  console.table(summary.field.rows.map(({ name, rate, ci }) => ({ name, rate, ci })));
 }
 console.table(
   summary.scores.overall.map(({ name, rate, ci }) => ({ name, rate, ci })),

@@ -40,7 +40,12 @@ const sizes = {
   final: [11, 73, 103, 52, 75, 680, 980],
   previous: [11, 73, 103, 52, 75, 680, 980],
 };
-export function board(key, format, map) {
+// Combined field: every 30-minute model, late entries included, in one round robin on
+// fresh maps. The key is derived from the revealed trial key, so nobody chose it.
+export const fieldIds = [...ids, ...lateEntries.map((e) => e.id)];
+export const fieldWaves = 2;
+export const stageKey = (key, stage) => (stage === "field" ? key + "/field" : key);
+export function board(key, format, map, roster) {
   const seed = parseInt(digest([key, format, map].join("/")).slice(0, 8), 16);
   const rng = random(seed ^ 0x3f5ae002);
   const int = (a, b) => a + Math.floor(rng() * (b - a + 1));
@@ -52,7 +57,11 @@ export function board(key, format, map) {
         ? ["islands", "lanes", "notches"][map % 3]
         : ["open", "islands", "lanes", "notches"][map % 4];
   const cfg = { W: int(a, b), H: int(c, d), LIMIT: int(e, f), layout };
-  const order = count === 11 ? [...ids, "long"] : ids.slice();
+  const order = roster
+    ? roster.slice()
+    : count === 11
+      ? [...ids, "long"]
+      : ids.slice();
   for (let i = order.length - 1; i > 0; i--) {
     const j = int(0, i);
     [order[i], order[j]] = [order[j], order[i]];
@@ -60,6 +69,21 @@ export function board(key, format, map) {
   return { seed, format, map, cfg, count, order };
 }
 export function* schedule(key, stage) {
+  if (stage === "field") {
+    for (const format of formats)
+      for (let map = 0; map < 16; map++) {
+        const { seed, cfg, count, order } = board(key, format, map, fieldIds);
+        for (let wave = 1; wave <= fieldWaves; wave++)
+          for (let offset = 0; offset < order.length; offset++) {
+            const lineup = order
+              .slice(offset)
+              .concat(order.slice(0, offset))
+              .slice(0, count);
+            yield { format, map, seed, cfg, wave, offset, lineup };
+          }
+      }
+    return;
+  }
   if (stage === "late") {
     for (const { id, seat, waves } of lateEntries)
       for (const g of schedule(key, "standard")) {

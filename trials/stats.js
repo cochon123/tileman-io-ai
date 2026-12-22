@@ -1,5 +1,13 @@
 ﻿import { random, rank } from "./game.js";
-import { authors, ids, lateEntries, formats, specialties } from "./schedule.js";
+import {
+  authors,
+  ids,
+  lateEntries,
+  fieldIds,
+  fieldWaves,
+  formats,
+  specialties,
+} from "./schedule.js";
 
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const table = (n) => Array.from({ length: n }, () => Array(5).fill(0));
@@ -289,5 +297,85 @@ export function analyzeLate(standard, allLate, manifest, late, draws = 5000) {
       " seat in every waves " +
       waveSet.map((i) => i + 1).join("-") +
       " standard game, with the same maps, seeds and opponents. Other models' published scores come from the original games.",
+  };
+}
+
+// Combined field: one round robin with every model, so rates are directly comparable.
+// Bootstrap resamples attempt waves and maps together for all models, so pairwise
+// differences are paired.
+export function analyzeField(matches, manifest, draws = 5000) {
+  const waveSet = Array.from({ length: fieldWaves }, (_, i) => i);
+  const present = (id) => {
+    const w = waveSet.filter((i) => !manifest.entries[id + (i + 1)]?.missing);
+    return w.length ? w : waveSet;
+  };
+  const { scores, pairs } = aggregate(matches, manifest);
+  const name = (id) =>
+    authors[id] ?? lateEntries.find((e) => e.id === id).name;
+  const overall = (table, id) => {
+    const waves = perWave(formats.flatMap((f) => table[id][f]));
+    return { waves, rate: mean(present(id).map((i) => waves[i])) };
+  };
+  const rng = random(0xf1e1d),
+    boot = Object.fromEntries(fieldIds.map((id) => [id, []]));
+  for (let b = 0; b < draws; b++) {
+    const drawn = sample(waveSet.length, rng);
+    const total = Object.fromEntries(fieldIds.map((id) => [id, 0]));
+    for (const f of formats) {
+      const maps = sample(16, rng);
+      for (const id of fieldIds) {
+        const ok = present(id);
+        let waves = drawn.filter((j) => ok.includes(j));
+        if (!waves.length) waves = ok;
+        let t = 0;
+        for (const i of maps) for (const j of waves) t += scores[id][f][i][j];
+        total[id] += t / (maps.length * waves.length) / formats.length;
+      }
+    }
+    for (const id of fieldIds) boot[id].push(total[id]);
+  }
+  const rows = fieldIds
+    .map((id) => {
+      const { waves, rate } = overall(scores, id);
+      return {
+        id,
+        name: name(id),
+        late: !ids.includes(id),
+        rate,
+        ci: interval(boot[id].slice()),
+        waves,
+        used: present(id).map((i) => i + 1),
+        attempts: present(id).length,
+        pair: overall(pairs, id).rate,
+        ...Object.fromEntries(
+          formats.map((f) => [
+            f,
+            mean(present(id).map((i) => perWave(scores[id][f])[i])),
+          ]),
+        ),
+      };
+    })
+    .sort((x, y) => y.rate - x.rate || y.pair - x.pair);
+  const pairedDifferences = {};
+  for (const r of rows) {
+    pairedDifferences[r.id] = {};
+    for (const o of rows)
+      if (o.id !== r.id)
+        pairedDifferences[r.id][o.id] = {
+          delta: r.rate - o.rate,
+          ci: interval(boot[r.id].map((x, b) => x - boot[o.id][b])),
+        };
+  }
+  return {
+    key: "revealed trial key + /field",
+    games: matches.length,
+    rows,
+    pairedDifferences,
+    note:
+      "Every 30-minute model, late entries included, in one round robin: " +
+      fieldIds.length +
+      " models, 4-, 7- and 10-player games on 16 fresh maps per format, every seat rotated, waves " +
+      waveSet.map((i) => i + 1).join("-") +
+      ". Missing attempts are filled by unranked practice bots and left out of that model's average.",
   };
 }
