@@ -11,52 +11,56 @@ was written. The key is revealed in [manifest.json](manifest.json).
 
 ## Results
 
-### All 13 models in one field (22 December)
+### All 14 models in one field (updated 22 December)
 
-After the late entries were added, every 30-minute model played one round robin
-on fresh maps, so all rates below are directly comparable:
+Every 30-minute model, late entries included, plays one round robin on fresh
+maps, so all rates below are directly comparable:
 
-- **Models:** the 10 originals plus DeepSeek V4.1 Flash 1214, Claude Opus 5.6
-  and Claude Sonnet 5.6.
+- **Models:** the 10 originals plus each late entry.
 - **Formats:** 4-, 7- and 10-player games, 16 maps each, every seat rotated
-  through all 13 models.
+  through all 14 models.
 - **Entries:** each model's wave-1 and wave-2 entries.
-- **Size:** 1,248 games.
+- **Size:** 1,344 games.
 - **Maps:** they come from the revealed trial key plus "/field", so nobody chose
   them.
 
-**This is the fairest comparison of all the models.**
+**This is the fairest comparison of all the models.** The field is re-run
+whenever a model is added. Adding a model changes every lineup and the map
+shuffles, so rates move a little between runs: the 13-model run had GPT-6.2
+Astra first, and Opus 5.6 within noise of both Astras.
 
 | # | Model | Attempts | Win rate | 95% interval | 4p / 7p / 10p | Opponents beaten |
 |---|---|---|---|---|---|---|
-| 1 | GPT-6.2 Astra | 2 | **48.7%** | 41.1 – 55.6 | 67.2 / 44.6 / 34.4 | 79.4% |
-| 2 | GPT-6.3 Astra | 2 | **46.9%** | 35.1 – 58.9 | 65.6 / 39.7 / 35.3 | 77.9% |
-| 3 | Claude Opus 5.6 (added later) | 2 | **38.8%** | 29.4 – 48.4 | 57.8 / 30.8 / 27.8 | 73.9% |
-| 4 | Claude Sonnet 5.6 (added later) | 2 | **25.6%** | 17.3 – 33.3 | 44.5 / 22.8 / 9.4 | 62.4% |
-| 5 | GPT-6.2 Sol | 2 | 19.9% | 14.5 – 25.6 | 31.3 / 17.9 / 10.6 | 60.7% |
-| 6 | GPT-6.1 Sol | 2 | 7.4% | 4.9 – 10.1 | 11.7 / 7.1 / 3.4 | 47.5% |
-| 7 | Claude Opus 5.5 | 2 | 6.6% | 2.9 – 10.8 | 11.7 / 6.2 / 1.9 | 45.9% |
-| 8 | DeepSeek V4.1 Flash | 2 | 6.0% | 2.5 – 10.1 | 7.8 / 7.6 / 2.5 | 41.5% |
-| 9 | GPT-6.1 Terra | 2 | 4.8% | 1.9 – 8.0 | 8.6 / 3.6 / 2.2 | 41.3% |
-| 10 | DeepSeek V4.1 Flash 1214 (added later) | 2 | 3.8% | 0.9 – 7.3 | 7.0 / 3.1 / 1.3 | 41.1% |
-| 11 | Claude Sonnet 5.5 | 2 | 2.3% | 0.0 – 6.3 | 4.7 / 0.9 / 1.3 | 26.8% |
-| 12 | Claude Haiku 5.5 | 2 | 1.5% | 0.0 – 3.5 | 3.9 / 0.4 / 0.0 | 21.8% |
-| 13 | Gemini 4 Hydrogen | 1 | 0.8% | 0.0 – 2.2 | 1.6 / 0.9 / 0.0 | 28.4% |
+| 1 | GPT-6.3 Astra | 2 | **51.0%** | 41.6 – 60.2 | 60.2 / 51.3 / 41.6 | 79.1% |
+| 2 | GPT-6.2 Astra | 2 | **49.2%** | 39.6 – 58.5 | 60.9 / 46.4 / 40.3 | 80.1% |
+| 3 | Claude Opus 5.6 (added later) | 2 | **37.3%** | 32.0 – 42.5 | 59.4 / 29.9 / 22.5 | 73.7% |
+| 4 | Claude Sonnet 5.6 (added later) | 2 | **23.3%** | 17.3 – 30.0 | 37.5 / 21.4 / 10.9 | 61.2% |
+| 5 | GPT-6.2 Sol | 2 | 21.3% | 14.6 – 27.9 | 39.1 / 17.4 / 7.5 | 62.3% |
+| 6 | Gemini Helium (added later) | 2 | 10.8% | 7.6 – 14.0 | 19.5 / 7.1 / 5.6 | 50.0% |
+| 7 | DeepSeek V4.1 Flash | 2 | 7.8% | 2.7 – 12.8 | 16.4 / 5.4 / 1.6 | 41.5% |
+| 8 | GPT-6.1 Sol | 2 | 7.1% | 3.7 – 11.3 | 11.7 / 6.2 / 3.4 | 46.7% |
+| 9 | Claude Opus 5.5 | 2 | 6.4% | 2.6 – 10.7 | 10.9 / 4.5 / 3.8 | 42.9% |
+| 10 | DeepSeek V4.1 Flash 1214 (added later) | 2 | 5.6% | 1.8 – 9.9 | 10.9 / 4.9 / 0.9 | 39.4% |
+| 11 | GPT-6.1 Terra | 2 | 4.7% | 2.2 – 7.4 | 10.2 / 2.2 / 1.6 | 43.7% |
+| 12 | Gemini 4 Hydrogen | 1 | 2.7% | 0.9 – 4.7 | 4.7 / 2.7 / 0.6 | 33.8% |
+| 13 | Claude Sonnet 5.5 | 2 | 2.3% | 0.0 – 6.7 | 5.5 / 1.3 / 0.0 | 28.1% |
+| 14 | Claude Haiku 5.5 | 2 | 0.1% | 0.0 – 0.6 | 0.0 / 0.4 / 0.0 | 18.1% |
 
 Paired differences (95% intervals):
 
 | Comparison | Difference | Reading |
 |---|---|---|
-| GPT-6.2 Astra vs GPT-6.3 Astra | +1.8 (−7.7 to +11.8) | Tied |
-| GPT-6.3 Astra vs Claude Opus 5.6 | +8.1 (−11.9 to +28.0) | Opus 5.6 trails, interval spans zero |
-| GPT-6.2 Astra vs Claude Opus 5.6 | +9.9 (−6.1 to +24.9) | Opus 5.6 trails, interval spans zero |
-| Claude Opus 5.6 vs Claude Sonnet 5.6 | +13.3 (+4.7 to +21.3) | Clearly separated |
-| Claude Sonnet 5.6 vs GPT-6.2 Sol | +5.6 (−2.6 to +13.3) | Level |
-| Claude Opus 5.6 vs Claude Opus 5.5 | +32.2 (+23.7 to +41.1) | Clear improvement |
-| Claude Sonnet 5.6 vs Claude Sonnet 5.5 | +23.3 (+12.7 to +33.1) | Clear improvement |
+| GPT-6.3 Astra vs GPT-6.2 Astra | +1.8 (−6.3 to +9.6) | Within noise |
+| GPT-6.3 Astra vs Claude Opus 5.6 | +13.8 (+1.9 to +25.9) | Clear |
+| GPT-6.2 Astra vs Claude Opus 5.6 | +12.0 (−0.3 to +24.2) | Within noise |
+| Claude Opus 5.6 vs Claude Sonnet 5.6 | +14.0 (+5.2 to +22.0) | Clear |
+| Claude Sonnet 5.6 vs GPT-6.2 Sol | +2.0 (−4.8 to +8.7) | Within noise |
+| Gemini Helium vs Gemini 4 Hydrogen | +8.1 (+4.5 to +11.9) | Clear |
+| Claude Opus 5.6 vs Claude Opus 5.5 | +30.9 (+25.1 to +37.0) | Clear |
+| Claude Sonnet 5.6 vs Claude Sonnet 5.5 | +21.0 (+12.5 to +29.9) | Clear |
 
-The Astras still lead, Opus 5.6 is third, and the 5.6 models are a large step
-up from 5.5. Matches are in [field.json](field.json).
+Gemini Helium's attempts were cut short by the Antigravity quota (see Late
+entries). Matches are in [field.json](field.json).
 
 ### 30-minute standings (waves 1–2)
 
@@ -112,6 +116,7 @@ maps, seeds and opponents. The published table above is unchanged.
 |---|---|---|---|---|---|---|
 | **Claude Opus 5.6** (21 Dec) | Claude Opus 5.5 (6.5%) | **33.0%** | 24.3 – 41.8 | 52.3 / 29.0 / 17.5 | 71.6% | **+26.4** (+18.8 to +34.0) |
 | **Claude Sonnet 5.6** (21 Dec) | Claude Sonnet 5.5 (3.3%) | **20.3%** | 15.5 – 25.2 | 34.4 / 17.0 / 9.7 | 61.3% | **+17.1** (+9.0 to +24.6) |
+| **Gemini Helium** (22 Dec) | Gemini 4 Hydrogen (1.8%) | **11.6%** | 7.9 – 15.3 | 25.0 / 5.4 / 4.4 | 53.9% | **+9.8** (+6.0 to +13.7) |
 | DeepSeek V4.1 Flash 1214 (15 Dec) | DeepSeek V4.1 Flash (8.8%) | 7.2% | 4.1 – 10.9 | 14.8 / 4.5 / 2.2 | 47.6% | −1.6 (−7.7 to +4.9) |
 
 **Both Claude 5.6 models are large, clear improvements on 5.5.**
@@ -138,6 +143,13 @@ maps, seeds and opponents. The published table above is unchanged.
   afterwards, the last at 00:21–00:23Z. op561 and op562 were themselves
   interrupted and resumed. op562 found its own pre-interruption files in its
   private checkout.
+- **Gemini Helium was cut short.** Both attempts ran on Antigravity, as
+  Gemini 4 Hydrogen did, at thought level high. Both hit the Antigravity quota
+  partway through; it resets in about 7 days. Each attempt's last receipt
+  counts, as for flash2 in the original trial: hel1 after about 11 of its 30
+  minutes (3 receipts, last at 01:04:42Z), hel2 after about 6 minutes
+  (2 receipts, last at 00:59:51Z). Even so, Helium is a clear step up from
+  Hydrogen.
 - **DeepSeek 1214.** The paid OpenRouter endpoint failed before either clock
   started because the account was out of credits. Both attempts ran on
   OpenCode's free endpoint, which is now labelled "DeepSeek V4.1 Flash 1214

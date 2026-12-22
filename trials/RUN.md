@@ -60,3 +60,11 @@ Waves now run per provider. Claude and DeepSeek slots run whenever the wave fire
 
 - The user asked for a proper like-for-like comparison including the late entries. Ran stage field: 13 models, 1,248 games, key = revealed key + "/field". No new entries were needed.
 - Result: GPT-6.2 Astra 48.7%, GPT-6.3 Astra 46.9%, Claude Opus 5.6 38.8%, Claude Sonnet 5.6 25.6%, GPT-6.2 Sol 19.9%, then the rest at 0.8–7.4%. Opus 5.6 trails the Astras by 8–10 points, and both intervals span zero. This corrects the earlier reading from the seat-swap games, where Opus 5.6 led the Astras in its own games.
+
+## Late entry: Gemini Helium (22 December)
+
+- The user asked to test Gemini Helium. It ran on antigravity gemini-helium at thought_level high, matching Gemini 4 Hydrogen. Slots hel1 and hel2 used kit commit c755215 and the original task text. Clocks ran from 00:53:31Z to 01:23:31Z.
+- Both hit the Antigravity individual quota mid-run (reset in about 168 h). hel1 had 3 receipts, the last at 01:04:42Z; hel2 had 2, the last at 00:59:51Z. As with flash2 on 14 December, the last receipt counts.
+- Both were frozen after their deadlines. The scan was clean, module-level names are constant tables only, syntax checked out, validation passed 4/4 and there were no duplicate hashes. Earlier late-entry records were byte-identical after appending.
+- Seat swap vs Gemini 4 Hydrogen: 11.6% vs 1.8%, +9.8 points (+6.0 to +13.7).
+- Combined field re-run with 14 models (1344 games): GPT-6.3 Astra 51.0%, GPT-6.2 Astra 49.2%, Claude Opus 5.6 37.3%, Claude Sonnet 5.6 23.3%, GPT-6.2 Sol 21.3%, Gemini Helium 10.8%.

@@ -335,6 +335,20 @@
       "received": "2026-12-22T00:22:01.291Z",
       "hash": "f8116239d3bad40926bb2c9b2a0e05e26071ca4bad4a8bcb23f851e851c54c3e",
       "checkpoints": 5
+    },
+    "hel1": {
+      "start": "2026-12-22T00:53:31.104Z",
+      "deadline": "2026-12-22T01:23:31.104Z",
+      "received": "2026-12-22T01:04:42.825Z",
+      "hash": "11a3815cfa852012b28d30440854854179b482402f1f4201f6d083644bba320a",
+      "checkpoints": 3
+    },
+    "hel2": {
+      "start": "2026-12-22T00:53:31.969Z",
+      "deadline": "2026-12-22T01:23:31.969Z",
+      "received": "2026-12-22T00:59:51.449Z",
+      "hash": "b060631b071535576301d71b2fe7d4bd98524705ef45dec9e02b61df9e83c0ff",
+      "checkpoints": 2
     }
   },
   "key": "846314e8ebd5c49dbe0cd11e40f62e316e64c3ba492693dba92e76b35c085ee2"
