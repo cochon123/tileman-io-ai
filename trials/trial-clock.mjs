@@ -11,7 +11,7 @@ const server = createServer(async (req, res) => {
     res.end(msg);
   };
   const match =
-    /^\/(start|time|submit)\/(long|test|(?:a63|a62|s62|s61|terra|opus|haiku|sonnet|gemini|flash)[1-5]|(?:dsk|op56|so56)[12])$/.exec(
+    /^\/(start|time|submit)\/(long|test|(?:a63|a62|s62|s61|terra|opus|haiku|sonnet|gemini|flash)[1-5]|(?:dsk|op56|so56|hel)[12])$/.exec(
       req.url,
     );
   if (

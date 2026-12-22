@@ -21,6 +21,7 @@ export const lateEntries = [
   { id: "dsk", name: "DeepSeek V4.1 Flash 1214", seat: "flash", waves: 2 },
   { id: "op56", name: "Claude Opus 5.6", seat: "opus", waves: 2 },
   { id: "so56", name: "Claude Sonnet 5.6", seat: "sonnet", waves: 2 },
+  { id: "hel", name: "Gemini Helium", seat: "gemini", waves: 2 },
 ];
 export const lateSlots = lateEntries.flatMap(({ id, waves }) =>
   Array.from({ length: waves }, (_, i) => id + (i + 1)),
